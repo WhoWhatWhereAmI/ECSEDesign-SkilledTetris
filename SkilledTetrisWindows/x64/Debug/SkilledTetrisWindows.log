@@ -1,0 +1,10 @@
+﻿  Board.cpp
+  ConsoleRenderer.cpp
+  Game.cpp
+  KeyboardInput.cpp
+  main_pc.cpp
+  Piece.cpp
+  PieceBag.cpp
+  Time.cpp
+  正在生成代码...
+  SkilledTetrisWindows.vcxproj -> C:\Users\丹丹\SkilledTetrisWindows\x64\Debug\SkilledTetrisWindows.exe
