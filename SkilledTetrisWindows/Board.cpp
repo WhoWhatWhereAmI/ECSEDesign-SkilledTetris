@@ -1,6 +1,8 @@
 #include "Board.h"
 #include "Shape.h"
 
+#include <cstdlib>
+
 // Constructor
 Board::Board()
 {
@@ -111,6 +113,29 @@ void Board::clearLines()
             row++;
         }
     }
+}
+
+void Board::addGarbageLine()
+{
+    // Move every row up by one.
+    for (int r = 0; r < BOARD_HEIGHT - 1; r++)
+    {
+        for (int c = 0; c < BOARD_WIDTH; c++)
+        {
+            grid[r][c] = grid[r + 1][c];
+        }
+    }
+
+    // Fill the bottom row.
+    for (int c = 0; c < BOARD_WIDTH; c++)
+    {
+        grid[BOARD_HEIGHT - 1][c] = 1;
+    }
+
+    // Create one random hole.
+    int hole = rand() % BOARD_WIDTH;
+
+    grid[BOARD_HEIGHT - 1][hole] = 0;
 }
 
 const int(&Board::getGrid() const)[BOARD_HEIGHT][BOARD_WIDTH]

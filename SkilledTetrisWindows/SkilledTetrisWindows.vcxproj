@@ -26,6 +26,7 @@
     <ClCompile Include="main_pc.cpp" />
     <ClCompile Include="Piece.cpp" />
     <ClCompile Include="PieceBag.cpp" />
+    <ClCompile Include="SkillManager.cpp" />
     <ClCompile Include="Time.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -39,6 +40,8 @@
     <ClInclude Include="PieceBag.h" />
     <ClInclude Include="Renderer.h" />
     <ClInclude Include="Shape.h" />
+    <ClInclude Include="SkillManager.h" />
+    <ClInclude Include="SkillState.h" />
     <ClInclude Include="Time.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">

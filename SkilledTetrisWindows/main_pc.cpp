@@ -58,6 +58,16 @@ int main()
 
         bool changed = false;
 
+        int skill = player1Input.skillJustPressed();
+
+        if (skill != 0)
+        {
+            player1.activateSkill(skill);
+            player2.activateSkill(skill);
+
+            changed = true;
+        }
+
         changed |= player1.updateInput(player1Input);
         changed |= player2.updateInput(player2Input);
 

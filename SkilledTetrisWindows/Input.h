@@ -31,6 +31,7 @@ public:
     virtual bool rotateJustPressed() = 0;
     virtual bool dropJustPressed() = 0;
     virtual bool quitJustPressed() = 0;
+    virtual int skillJustPressed() = 0;
 };
 
 #endif // INPUT_H

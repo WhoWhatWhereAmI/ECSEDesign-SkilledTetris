@@ -19,6 +19,7 @@ public:
     bool canMove(const Piece& piece, int dx, int dy) const;
     void placePiece(const Piece& piece);
     void clearLines();
+    void addGarbageLine();
 
     // Getters
     const int(&getGrid() const)[BOARD_HEIGHT][BOARD_WIDTH];

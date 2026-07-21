@@ -19,6 +19,10 @@ KeyboardInput::KeyboardInput(
     previousRotatePressed = false;
     previousDropPressed = false;
     previousQuitPressed = false;
+    for (int i = 0; i < 5; i++)
+    {
+        previousSkillPressed[i] = false;
+    }
 }
 
 bool KeyboardInput::isLeftPressed()
@@ -67,4 +71,34 @@ bool KeyboardInput::quitJustPressed()
     previousQuitPressed = current;
 
     return pressed;
+}
+
+int KeyboardInput::skillJustPressed()
+{
+    int keys[5] =
+    {
+        '1',
+        '2',
+        '3',
+        '4',
+        '5'
+    };
+
+    for (int i = 0; i < 5; i++)
+    {
+        bool current =
+            (GetAsyncKeyState(keys[i]) & 0x8000) != 0;
+
+        bool pressed =
+            current && !previousSkillPressed[i];
+
+        previousSkillPressed[i] = current;
+
+        if (pressed)
+        {
+            return i + 1;
+        }
+    }
+
+    return 0;
 }

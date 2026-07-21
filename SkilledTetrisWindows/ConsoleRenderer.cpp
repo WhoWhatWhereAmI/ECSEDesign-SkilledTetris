@@ -5,7 +5,92 @@
 void ConsoleRenderer::render(Game& player1, Game& player2)
 {
     char leftScreen[BOARD_HEIGHT][BOARD_WIDTH];
+
+    char leftNext[PIECE_SIZE][PIECE_SIZE];
+
+    if (player1.isNextPieceHidden())
+    {
+        for (int r = 0; r < PIECE_SIZE; r++)
+        {
+            for (int c = 0; c < PIECE_SIZE; c++)
+            {
+                leftNext[r][c] = '?';
+            }
+        }
+    }
+    else
+    {
+        for (int r = 0; r < PIECE_SIZE; r++)
+        {
+            for (int c = 0; c < PIECE_SIZE; c++)
+            {
+                leftNext[r][c] = '.';
+            }
+        }
+
+        Piece& leftNextPiece = player1.getNextPiece();
+
+        const int (*leftNextShape)[PIECE_SIZE] =
+            Shape::getRotation(
+                leftNextPiece.getShape(),
+                leftNextPiece.getRotation()
+            );
+
+        for (int r = 0; r < PIECE_SIZE; r++)
+        {
+            for (int c = 0; c < PIECE_SIZE; c++)
+            {
+                if (leftNextShape[r][c])
+                {
+                    leftNext[r][c] = '#';
+                }
+            }
+        }
+    }
+
     char rightScreen[BOARD_HEIGHT][BOARD_WIDTH];
+
+    char rightNext[PIECE_SIZE][PIECE_SIZE];
+
+    if (player2.isNextPieceHidden())
+    {
+        for (int r = 0; r < PIECE_SIZE; r++)
+        {
+            for (int c = 0; c < PIECE_SIZE; c++)
+            {
+                rightNext[r][c] = '?';
+            }
+        }
+    }
+    else
+    {
+        for (int r = 0; r < PIECE_SIZE; r++)
+        {
+            for (int c = 0; c < PIECE_SIZE; c++)
+            {
+                rightNext[r][c] = '.';
+            }
+        }
+
+        Piece& rightNextPiece = player2.getNextPiece();
+
+        const int (*rightNextShape)[PIECE_SIZE] =
+            Shape::getRotation(
+                rightNextPiece.getShape(),
+                rightNextPiece.getRotation()
+            );
+
+        for (int r = 0; r < PIECE_SIZE; r++)
+        {
+            for (int c = 0; c < PIECE_SIZE; c++)
+            {
+                if (rightNextShape[r][c])
+                {
+                    rightNext[r][c] = '#';
+                }
+            }
+        }
+    }
 
     //
     // ---------- PLAYER 1 ----------
@@ -20,8 +105,15 @@ void ConsoleRenderer::render(Game& player1, Game& player2)
     {
         for (int c = 0; c < BOARD_WIDTH; c++)
         {
-            leftScreen[r][c] =
-                (leftGrid[r][c] == 0) ? '.' : '#';
+            if (player1.isBoardHidden())
+            {
+                leftScreen[r][c] = '.';
+            }
+            else
+            {
+                leftScreen[r][c] =
+                    (leftGrid[r][c] == 0) ? '.' : '#';
+            }
         }
     }
 
@@ -66,8 +158,15 @@ void ConsoleRenderer::render(Game& player1, Game& player2)
     {
         for (int c = 0; c < BOARD_WIDTH; c++)
         {
-            rightScreen[r][c] =
-                (rightGrid[r][c] == 0) ? '.' : '#';
+            if (player2.isBoardHidden())
+            {
+                rightScreen[r][c] = '.';
+            }
+            else
+            {
+                rightScreen[r][c] =
+                    (rightGrid[r][c] == 0) ? '.' : '#';
+            }
         }
     }
 
@@ -105,7 +204,21 @@ void ConsoleRenderer::render(Game& player1, Game& player2)
     system("clear");
 #endif
 
-    std::cout << " PLAYER 1                 PLAYER 2\n";
+    std::cout << " PLAYER 1";
+
+    if (player1.isBoardCountdown())
+    {
+        std::cout << "   " << player1.getCountdownNumber();
+    }
+
+    std::cout << "                 PLAYER 2";
+
+    if (player2.isBoardCountdown())
+    {
+        std::cout << "   " << player2.getCountdownNumber();
+    }
+
+    std::cout << "\n";
 
     std::cout
         << "+----------+      +----------+\n";
@@ -119,14 +232,52 @@ void ConsoleRenderer::render(Game& player1, Game& player2)
             std::cout << leftScreen[r][c];
         }
 
-        std::cout << "|      |";
+        std::cout << "|";
+
+        if (r == 0)
+        {
+            std::cout << "   NEXT";
+        }
+
+        if (r >= 2 && r < 6)
+        {
+            std::cout << "   ";
+
+            for (int c = 0; c < PIECE_SIZE; c++)
+            {
+                std::cout << leftNext[r - 2][c];
+            }
+        }
+        else
+        {
+            std::cout << "       ";
+        }
+
+        std::cout << "   |";
 
         for (int c = 0; c < BOARD_WIDTH; c++)
         {
             std::cout << rightScreen[r][c];
         }
 
-        std::cout << "|\n";
+        std::cout << "|";
+
+        if (r == 0)
+        {
+            std::cout << "   NEXT";
+        }
+
+        if (r >= 2 && r < 6)
+        {
+            std::cout << "   ";
+
+            for (int c = 0; c < PIECE_SIZE; c++)
+            {
+                std::cout << rightNext[r - 2][c];
+            }
+        }
+
+        std::cout << "\n";
     }
 
     std::cout
@@ -137,6 +288,15 @@ void ConsoleRenderer::render(Game& player1, Game& player2)
     std::cout << "Player 1 : WASD + SPACE\n";
     std::cout << "Player 2 : IJKL + U\n";
     std::cout << "Quit     : Q\n";
+
+    std::cout << "\n";
+    std::cout << "========== SKILLS ==========\n";
+    std::cout << "[1] Chaos Next\n";
+    std::cout << "[2] Hidden Next\n";
+    std::cout << "[3] Speed Up\n";
+    std::cout << "[4] Garbage Line\n";
+    std::cout << "[5] Blind Board\n";
+    std::cout << "============================\n";
 }
 
 void ConsoleRenderer::print(char screen[BOARD_HEIGHT][BOARD_WIDTH])

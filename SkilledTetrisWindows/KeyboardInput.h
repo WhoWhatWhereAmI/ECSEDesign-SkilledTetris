@@ -15,6 +15,7 @@ private:
     bool previousRotatePressed;
     bool previousDropPressed;
     bool previousQuitPressed;
+    bool previousSkillPressed[5];
 
 public:
     KeyboardInput(
@@ -33,6 +34,7 @@ public:
     bool rotateJustPressed() override;
     bool dropJustPressed() override;
     bool quitJustPressed() override;
+    int skillJustPressed() override;
 };
 
 #endif // KEYBOARDINPUT_H

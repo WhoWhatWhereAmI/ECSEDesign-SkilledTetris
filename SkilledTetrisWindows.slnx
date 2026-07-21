@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="SkilledTetrisWindows/SkilledTetrisWindows.vcxproj" />
+  <Project Path="SkilledTetrisWindows/SkilledTetrisWindows.vcxproj" Id="b030374c-63f1-4372-b6f0-6579f7f34904" />
 </Solution>
