@@ -1,0 +1,6 @@
+Package: miniaudio
+Version: 0.11.25
+Architecture: x64-windows
+Multi-Arch: same
+Abi: f0cdd357d2946fbcd55fe3d1585dfe8d7f9ea8148d684173583ca6bb54dcac33
+Description: Audio playback and capture library written in C, in a single source file

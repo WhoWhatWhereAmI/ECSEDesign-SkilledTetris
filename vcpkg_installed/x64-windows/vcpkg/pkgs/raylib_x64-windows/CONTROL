@@ -1,0 +1,15 @@
+Package: raylib
+Version: 6.0
+Depends: cgltf, dirent, glfw3, mmx, nanosvg, qoi, stb, vcpkg-cmake, vcpkg-cmake-config
+Architecture: x64-windows
+Multi-Arch: same
+Abi: 43fa2d45ca39c0d20d7a45b92e6cfa389ad853a4d368e2aa2a03234b45985f02
+Description: A simple and easy-to-use library to enjoy videogames programming
+Default-Features: audio
+
+Package: raylib
+Feature: audio
+Depends: drlibs, miniaudio
+Architecture: x64-windows
+Multi-Arch: same
+Description: Build audio module

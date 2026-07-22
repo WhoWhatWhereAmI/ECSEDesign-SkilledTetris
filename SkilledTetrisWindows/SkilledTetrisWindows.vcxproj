@@ -23,11 +23,18 @@
     <ClCompile Include="ConsoleRenderer.cpp" />
     <ClCompile Include="Game.cpp" />
     <ClCompile Include="KeyboardInput.cpp" />
-    <ClCompile Include="main_pc.cpp" />
+    <ClCompile Include="main_pc.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">yes</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">yes</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">yes</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">yes</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="main_ui.cpp" />
     <ClCompile Include="Piece.cpp" />
     <ClCompile Include="PieceBag.cpp" />
     <ClCompile Include="SkillManager.cpp" />
     <ClCompile Include="Time.cpp" />
+    <ClCompile Include="UI.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Board.h" />
@@ -43,6 +50,7 @@
     <ClInclude Include="SkillManager.h" />
     <ClInclude Include="SkillState.h" />
     <ClInclude Include="Time.h" />
+    <ClInclude Include="UI.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>

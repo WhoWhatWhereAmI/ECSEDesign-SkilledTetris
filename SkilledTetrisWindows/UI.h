@@ -1,48 +1,28 @@
 #ifndef UI_H
 #define UI_H
 
-#include "raylib.h"
-
-#define SCREEN_WIDTH 1280
-#define SCREEN_HEIGHT 720
-
-#define UI_BOARD_COLUMNS 10
-#define UI_BOARD_ROWS 20
-#define UI_CELL_SIZE 28
-
-#define BLOCK_TEXTURE_COUNT 7
-
-typedef enum BlockVisualType
-{
-    BLOCK_EMPTY = 0,
-
-    BLOCK_CYAN,
-    BLOCK_YELLOW,
-    BLOCK_PURPLE,
-    BLOCK_GREEN,
-    BLOCK_RED,
-    BLOCK_BLUE,
-    BLOCK_PINK
-
-} BlockVisualType;
-
-typedef struct UIAssets
-{
-    Texture2D blocks[BLOCK_TEXTURE_COUNT];
-
-    bool loaded;
-
-} UIAssets;
+//Stores the basic settings for the PC UI.
 
 typedef struct PCUI
 {
-    UIAssets assets;
-
-    
-    int playerOneBoard[UI_BOARD_ROWS][UI_BOARD_COLUMNS];
-    int playerTwoBoard[UI_BOARD_ROWS][UI_BOARD_COLUMNS];
+    int screenWidth;
+    int screenHeight;
 
 } PCUI;
+//Opens the raylib window.
+//Returns true if the UI starts successfully.
 
-// open the PC window and load all UI assets
 bool UI_Init(PCUI* ui);
+
+//Returns true when the user clicks the close button or presses the Escape key.
+
+bool UI_ShouldClose(void);
+
+//Draws one frame of the PC UI.
+
+void UI_Draw(const PCUI* ui);
+
+//Closes the raylib window.
+
+void UI_Close(void);
+#endif
