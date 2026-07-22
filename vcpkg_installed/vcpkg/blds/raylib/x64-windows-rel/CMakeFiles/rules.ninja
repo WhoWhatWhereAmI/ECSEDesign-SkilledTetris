@@ -38,7 +38,7 @@ rule C_COMPILER__raylib_unscanned_Release
 # Rule for linking C shared library.
 
 rule C_SHARED_LIBRARY_LINKER__raylib_Release
-  command = C:\WINDOWS\system32\cmd.exe /C "$PRE_LINK && C:\Users\lenovo\AppData\Local\vcpkg\downloads\tools\cmake-4.3.2-windows\cmake-4.3.2-windows-x86_64\bin\cmake.exe -E vs_link_dll --msvc-ver=1951 --intdir=$OBJECT_DIR --rc=C:\PROGRA~2\WI3CF2~1\10\bin\100261~1.0\x64\rc.exe --mt=C:\PROGRA~2\WI3CF2~1\10\bin\100261~1.0\x64\mt.exe --manifests $MANIFESTS -- C:\PROGRA~1\MIB055~1\18\COMMUN~1\VC\Tools\MSVC\1451~1.362\bin\Hostx64\x64\link.exe  $in  /out:$TARGET_FILE /implib:$TARGET_IMPLIB /pdb:$TARGET_PDB /dll /version:6.0 $LINK_FLAGS $LINK_PATH $LINK_LIBRARIES && $POST_BUILD"
+  command = C:\WINDOWS\system32\cmd.exe /C "$PRE_LINK && C:\Users\lenovo\AppData\Local\vcpkg\downloads\tools\cmake-4.3.2-windows\cmake-4.3.2-windows-x86_64\bin\cmake.exe -E vs_link_dll --msvc-ver=1951 --intdir=$OBJECT_DIR --rc=C:\PROGRA~2\WI3CF2~1\10\bin\100261~1.0\x64\rc.exe --mt=C:\PROGRA~2\WI3CF2~1\10\bin\100261~1.0\x64\mt.exe --manifests $MANIFESTS -- C:\PROGRA~1\MIB055~1\18\COMMUN~1\VC\Tools\MSVC\1451~1.362\bin\Hostx64\x64\link.exe  $in  /out:$TARGET_FILE /implib:$TARGET_IMPLIB /pdb:$TARGET_PDB /dll /version:5.5 $LINK_FLAGS $LINK_PATH $LINK_LIBRARIES && $POST_BUILD"
   description = Linking C shared library $TARGET_FILE
   restat = $RESTAT
 
@@ -47,7 +47,7 @@ rule C_SHARED_LIBRARY_LINKER__raylib_Release
 # Rule for re-running cmake.
 
 rule RERUN_CMAKE
-  command = C:\Users\lenovo\AppData\Local\vcpkg\downloads\tools\cmake-4.3.2-windows\cmake-4.3.2-windows-x86_64\bin\cmake.exe --regenerate-during-build -S"D:\A2026 S1\ECSE\ECSEDesign-SkilledTetris\vcpkg_installed\vcpkg\blds\raylib\src\6.0-abd625d2f0.clean" -B"D:\A2026 S1\ECSE\ECSEDesign-SkilledTetris\vcpkg_installed\vcpkg\blds\raylib\x64-windows-rel"
+  command = C:\Users\lenovo\AppData\Local\vcpkg\downloads\tools\cmake-4.3.2-windows\cmake-4.3.2-windows-x86_64\bin\cmake.exe --regenerate-during-build -S"D:\A2026 S1\ECSE\ECSEDesign-SkilledTetris\vcpkg_installed\vcpkg\blds\raylib\src\5.5-966575b391.clean" -B"D:\A2026 S1\ECSE\ECSEDesign-SkilledTetris\vcpkg_installed\vcpkg\blds\raylib\x64-windows-rel"
   description = Re-running CMake...
   generator = 1
 

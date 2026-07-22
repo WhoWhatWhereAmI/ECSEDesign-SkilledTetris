@@ -1,7 +1,0 @@
-D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/blds/nanosvg/x64-windows-rel/CMakeFiles/nanosvg.dir
-D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/blds/nanosvg/x64-windows-rel/CMakeFiles/nanosvgrast.dir
-D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/blds/nanosvg/x64-windows-rel/CMakeFiles/edit_cache.dir
-D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/blds/nanosvg/x64-windows-rel/CMakeFiles/rebuild_cache.dir
-D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/blds/nanosvg/x64-windows-rel/CMakeFiles/list_install_components.dir
-D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/blds/nanosvg/x64-windows-rel/CMakeFiles/install.dir
-D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/blds/nanosvg/x64-windows-rel/CMakeFiles/install/local.dir

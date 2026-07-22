@@ -1,8 +1,0 @@
-Downloading https://github.com/tronkko/dirent/archive/1.26.tar.gz -> tronkko-dirent-1.26.tar.gz
-Successfully downloaded tronkko-dirent-1.26.tar.gz
--- Extracting source C:/Users/lenovo/AppData/Local/vcpkg/downloads/tronkko-dirent-1.26.tar.gz
--- Using source at D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/blds/dirent/src/1.26-15c15b77f8.clean
--- Up-to-date: D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/pkgs/dirent_x64-windows/include
--- Installing: D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/pkgs/dirent_x64-windows/include/dirent.h
--- Installing: D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/pkgs/dirent_x64-windows/share/dirent/copyright
--- 正在执行生成后验证

@@ -1,9 +1,10 @@
 Package: raylib
-Version: 6.0
+Version: 5.5
+Port-Version: 1
 Depends: cgltf, dirent, glfw3, mmx, nanosvg, qoi, stb, vcpkg-cmake, vcpkg-cmake-config
 Architecture: x64-windows
 Multi-Arch: same
-Abi: 43fa2d45ca39c0d20d7a45b92e6cfa389ad853a4d368e2aa2a03234b45985f02
+Abi: 1bf2d3f9d569020c8b9af8ef15b0bc6421ed61819b6e86137709790d9b5787a0
 Description: A simple and easy-to-use library to enjoy videogames programming
 Default-Features: audio
 

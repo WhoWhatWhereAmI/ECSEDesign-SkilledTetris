@@ -1,9 +1,9 @@
-Downloading https://github.com/raysan5/raylib/archive/6.0.tar.gz -> raysan5-raylib-6.0.tar.gz
-Successfully downloaded raysan5-raylib-6.0.tar.gz
--- Extracting source C:/Users/lenovo/AppData/Local/vcpkg/downloads/raysan5-raylib-6.0.tar.gz
+Downloading https://github.com/raysan5/raylib/archive/5.5.tar.gz -> raysan5-raylib-5.5.tar.gz
+Successfully downloaded raysan5-raylib-5.5.tar.gz
+-- Extracting source C:/Users/lenovo/AppData/Local/vcpkg/downloads/raysan5-raylib-5.5.tar.gz
 -- Applying patch android.diff
--- Applying patch fix-cgltf.patch
--- Using source at D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/blds/raylib/src/6.0-abd625d2f0.clean
+-- Applying patch fix-link-path.patch
+-- Using source at D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/blds/raylib/src/5.5-966575b391.clean
 -- De-vendoring 'cgltf.h'
 -- De-vendoring 'qoi.h'
 -- De-vendoring 'sdefl.h'
@@ -20,21 +20,6 @@ Successfully downloaded raysan5-raylib-6.0.tar.gz
 -- De-vendoring 'dr_wav.h'
 -- De-vendoring 'miniaudio.h'
 -- Configuring x64-windows
-CMake Warning at D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/x64-windows/share/vcpkg-cmake/vcpkg_cmake_configure.cmake:344 (message):
-  The following variables are not used in CMakeLists.txt:
-
-      CMAKE_POLICY_DEFAULT_CMP0072
-
-  Please recheck them and remove the unnecessary options from the
-  `vcpkg_cmake_configure` call.
-
-  If these options should still be passed for whatever reason, please use the
-  `MAYBE_UNUSED_VARIABLES` argument.
-Call Stack (most recent call first):
-  C:/Users/lenovo/AppData/Local/vcpkg/registries/git-trees/9aaf16b023e24b53362077934b6ed40610176914/portfile.cmake:72 (vcpkg_cmake_configure)
-  scripts/ports.cmake:206 (include)
-
-
 -- Building x64-windows-dbg
 -- Building x64-windows-rel
 -- Fixing pkgconfig file: D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/pkgs/raylib_x64-windows/lib/pkgconfig/raylib.pc

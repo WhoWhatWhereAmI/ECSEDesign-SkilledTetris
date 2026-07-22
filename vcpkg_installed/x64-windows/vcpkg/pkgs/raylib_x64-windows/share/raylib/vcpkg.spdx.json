@@ -3,13 +3,13 @@
   "spdxVersion": "SPDX-2.2",
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "documentNamespace": "https://spdx.org/spdxdocs/raylib-x64-windows-6.0-5fd8c3bd-0cca-4b78-80e0-16e1e56f2047",
-  "name": "raylib:x64-windows@6.0 43fa2d45ca39c0d20d7a45b92e6cfa389ad853a4d368e2aa2a03234b45985f02",
+  "documentNamespace": "https://spdx.org/spdxdocs/raylib-x64-windows-5.5#1-7f36cb97-2657-4f77-81e1-4b865a0a232c",
+  "name": "raylib:x64-windows@5.5#1 1bf2d3f9d569020c8b9af8ef15b0bc6421ed61819b6e86137709790d9b5787a0",
   "creationInfo": {
     "creators": [
       "Tool: vcpkg-2026-05-27-d5b6777d666efc1a7f491babfcdab37794c1ae3e"
     ],
-    "created": "2026-07-22T05:22:15Z"
+    "created": "2026-07-22T09:51:53Z"
   },
   "relationships": [
     {
@@ -116,34 +116,14 @@
       "spdxElementId": "SPDXRef-binary",
       "relationshipType": "CONTAINS",
       "relatedSpdxElement": "SPDXRef-binary-file-14"
-    },
-    {
-      "spdxElementId": "SPDXRef-binary",
-      "relationshipType": "CONTAINS",
-      "relatedSpdxElement": "SPDXRef-binary-file-15"
-    },
-    {
-      "spdxElementId": "SPDXRef-binary",
-      "relationshipType": "CONTAINS",
-      "relatedSpdxElement": "SPDXRef-binary-file-16"
-    },
-    {
-      "spdxElementId": "SPDXRef-binary",
-      "relationshipType": "CONTAINS",
-      "relatedSpdxElement": "SPDXRef-binary-file-17"
-    },
-    {
-      "spdxElementId": "SPDXRef-binary",
-      "relationshipType": "CONTAINS",
-      "relatedSpdxElement": "SPDXRef-binary-file-18"
     }
   ],
   "packages": [
     {
       "name": "raylib",
       "SPDXID": "SPDXRef-port",
-      "versionInfo": "6.0",
-      "downloadLocation": "git+https://github.com/microsoft/vcpkg@9aaf16b023e24b53362077934b6ed40610176914",
+      "versionInfo": "5.5#1",
+      "downloadLocation": "git+https://github.com/microsoft/vcpkg@e0d1117e1778220a4a156f56056f9e3cf3d28028",
       "homepage": "https://github.com/raysan5/raylib",
       "licenseConcluded": "Zlib",
       "licenseDeclared": "NOASSERTION",
@@ -154,7 +134,7 @@
     {
       "name": "raylib:x64-windows",
       "SPDXID": "SPDXRef-binary",
-      "versionInfo": "43fa2d45ca39c0d20d7a45b92e6cfa389ad853a4d368e2aa2a03234b45985f02",
+      "versionInfo": "1bf2d3f9d569020c8b9af8ef15b0bc6421ed61819b6e86137709790d9b5787a0",
       "downloadLocation": "NONE",
       "licenseConcluded": "Zlib",
       "licenseDeclared": "NOASSERTION",
@@ -164,14 +144,14 @@
     {
       "SPDXID": "SPDXRef-resource-0",
       "name": "raysan5/raylib",
-      "downloadLocation": "git+https://github.com/raysan5/raylib@6.0",
+      "downloadLocation": "git+https://github.com/raysan5/raylib@5.5",
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "NOASSERTION",
       "copyrightText": "NOASSERTION",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "dfdb2578859e28d424b6f318669579ab2361c35c4d45e0fee5a80b4c1d7d487a0e084ec2bafffad149b3dd96d34d092586fc3d30c8de6a211b0a2a038a959c07"
+          "checksumValue": "503483a5436e189ad67533dc6c90be592283b84fbd57c86ab457dd1507b1dd11c897767ea9efa83affaf236f2711ec59e56658cf6fcad582a790a5fdc01b5ace"
         }
       ]
     }
@@ -190,12 +170,12 @@
       "copyrightText": "NOASSERTION"
     },
     {
-      "fileName": "./fix-cgltf.patch",
+      "fileName": "./fix-link-path.patch",
       "SPDXID": "SPDXRef-port-file-1",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "0186c7e0cd7e5fa5df47ed1e25bc52c820f86875ac9d9b6e1ff539243901fec6"
+          "checksumValue": "7c4eda8f4e1f40d4e7f6018e279229057151b1dac76f43e999493889e9659163"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -207,7 +187,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "212971959e5794894617c14e5d467b7616009473c3f1099f86c43919258564cf"
+          "checksumValue": "61805ad8e6619740f7682c1229127dcffa99bfa13580c43fe2102f7b9784376a"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -219,7 +199,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "39367a58f9eb9d88f8618bac6d725c04d1ce49ed6339d4d6d7000187ee4c294c"
+          "checksumValue": "474842ff3edc4a4d694eb35b7eb0c59631adffaa7fe1736e3cb1199880ba89e6"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -231,7 +211,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "9a52e23201c49a5f9c09efef25f2e760a40b2e75b3b290d9bff9f3fee1fae635"
+          "checksumValue": "0102efc34624add7898d216427e8359cff1cb0f621d3fe266f3069556df15e1f"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -243,7 +223,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "97ed12cea6472adf60e7dc6ca9c7d99861aed0500d1085c5fef59131864aadc2"
+          "checksumValue": "b72bea4b1043824254c9ca32db2707765eabbcf5065c9791fdfca86e17bf7326"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -267,7 +247,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "6fcb9b49953ae9acd89906a82506a83b5439a50366336bf64c43ef8103e03a26"
+          "checksumValue": "543be8933bb03f53df264c6e87fa0664f29a434171c9874f78168d840bb38afb"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -279,7 +259,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "bbdac8b43c1807119bf957cbfa28bd76b5179b0f0e2e749fe58c7df7eec7282f"
+          "checksumValue": "d1aff89efabedd9eb789fb73f9876d43a444835838b8b191252c3723e6d723d3"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -291,7 +271,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "303f53f36267a6028ce420334966bb02ed946a5123152ec4d29a4eb830cd5a42"
+          "checksumValue": "ef26b9b7adebb6f2c4207558dcf66453c66e00731a1e9c7da7fae4e6b0086af8"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -303,7 +283,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "a58bf5c7a3fa905639fc5d5ca8e93306cb0484c9dd664bf1ac410a8f961aad5e"
+          "checksumValue": "2c90fcea91736d1d9b0ef5fabf0526db8ef89d4319c662604f22f43a8c80be26"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -315,7 +295,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "db5a1e2cb8943f61bd61fc32e06374132ff211f51c6f83ddc0e5f3371d2ae887"
+          "checksumValue": "f080873a9e9da5824db1385eca26b3b97234df4e7bdcd1f10a67326f48d556cd"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -327,19 +307,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "2b8b88f5b3f748e3cf8bdbfb8b7da23a76c755dc40f9c6e455bfc09b3669d028"
-        }
-      ],
-      "licenseConcluded": "NOASSERTION",
-      "copyrightText": "NOASSERTION"
-    },
-    {
-      "fileName": "./include/rcamera.h",
-      "SPDXID": "SPDXRef-binary-file-9",
-      "checksums": [
-        {
-          "algorithm": "SHA256",
-          "checksumValue": "d5b02c7d2a523f88c7f4248047be5292a085c9e47a71b460c43575e218f96293"
+          "checksumValue": "9fa884cf6b6a4701bc13a7000d6e303a9f2db3695d6b45d4b20ff6e18b971d31"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -347,11 +315,11 @@
     },
     {
       "fileName": "./include/rlgl.h",
-      "SPDXID": "SPDXRef-binary-file-10",
+      "SPDXID": "SPDXRef-binary-file-9",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "1c9b802c219971dbf2ba9725fb8cea3f14616c039891810a2d31aa442aea4be3"
+          "checksumValue": "c6c516d3751fd1547866a9f4b6d0c71cd41c54d0d37b981fec7fc62794ba5be1"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -359,11 +327,11 @@
     },
     {
       "fileName": "./lib/pkgconfig/raylib.pc",
-      "SPDXID": "SPDXRef-binary-file-11",
+      "SPDXID": "SPDXRef-binary-file-10",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "048edb71253e33221baa7da4dd6cadf185e97bd6dc75ba388be4afb854c5e620"
+          "checksumValue": "e3b89d0969f516a02eabe80c2f558f9cbe5228b347326712d3f2d14ed43198a9"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -371,11 +339,11 @@
     },
     {
       "fileName": "./lib/raylib.lib",
-      "SPDXID": "SPDXRef-binary-file-12",
+      "SPDXID": "SPDXRef-binary-file-11",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "a58bf5c7a3fa905639fc5d5ca8e93306cb0484c9dd664bf1ac410a8f961aad5e"
+          "checksumValue": "e74cda4a3eeccfc7bb142661158665e3bf2b3d50a78035c27737c004cb58ccb8"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -383,11 +351,11 @@
     },
     {
       "fileName": "./share/raylib/copyright",
-      "SPDXID": "SPDXRef-binary-file-13",
+      "SPDXID": "SPDXRef-binary-file-12",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "882a5a819cf562aa3583aae3af3f2211dda15c63de9fc8cc4b399a2f9e78d799"
+          "checksumValue": "355bdd50936805f62f091da289f7ba467ea0711586a464ad755dcc73dcfb52a8"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -395,11 +363,11 @@
     },
     {
       "fileName": "./share/raylib/raylib-config-version.cmake",
-      "SPDXID": "SPDXRef-binary-file-14",
+      "SPDXID": "SPDXRef-binary-file-13",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "4ab03fda93f3acdcc0482c7b5b578ce342d16fa6d7f1fdf5c111981a44bd18e7"
+          "checksumValue": "6d7dd11ed245337cdf7d7c59bf255dad48d474d951369c7497bc943f1e572ce3"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -407,47 +375,11 @@
     },
     {
       "fileName": "./share/raylib/raylib-config.cmake",
-      "SPDXID": "SPDXRef-binary-file-15",
+      "SPDXID": "SPDXRef-binary-file-14",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "fe26e83a3cab9d6540188d03019f55bf5d763965749cc0e5bcebe68f60cba550"
-        }
-      ],
-      "licenseConcluded": "NOASSERTION",
-      "copyrightText": "NOASSERTION"
-    },
-    {
-      "fileName": "./share/raylib/raylib-targets-debug.cmake",
-      "SPDXID": "SPDXRef-binary-file-16",
-      "checksums": [
-        {
-          "algorithm": "SHA256",
-          "checksumValue": "ec720a7586f4ff4e28727ef2fc1e24b654cdd8daf70e0b36b160a2edae6784dc"
-        }
-      ],
-      "licenseConcluded": "NOASSERTION",
-      "copyrightText": "NOASSERTION"
-    },
-    {
-      "fileName": "./share/raylib/raylib-targets-release.cmake",
-      "SPDXID": "SPDXRef-binary-file-17",
-      "checksums": [
-        {
-          "algorithm": "SHA256",
-          "checksumValue": "b12c81e102a183605b8af4ef5e6c71d33295bacb9f00f66c04be6226ab234c64"
-        }
-      ],
-      "licenseConcluded": "NOASSERTION",
-      "copyrightText": "NOASSERTION"
-    },
-    {
-      "fileName": "./share/raylib/raylib-targets.cmake",
-      "SPDXID": "SPDXRef-binary-file-18",
-      "checksums": [
-        {
-          "algorithm": "SHA256",
-          "checksumValue": "148473b4389be2ded79aeb3002e807dfc37fff60d3071bf17b2957c271035307"
+          "checksumValue": "5da85b17affee948b1dd2828b3d7c3a8fa63f26415a124baba30f3063cc28c31"
         }
       ],
       "licenseConcluded": "NOASSERTION",
