@@ -17,7 +17,7 @@ int main(void)
         UI_Draw(&ui);
     }
 
-    UI_Close();
+    UI_Close(&ui);
 
     return 0;
 }

@@ -1,5 +1,6 @@
 #ifndef UI_H
 #define UI_H
+#include <raylib.h>
 
 //Stores the basic settings for the PC UI.
 
@@ -7,6 +8,9 @@ typedef struct PCUI
 {
     int screenWidth;
     int screenHeight;
+
+    Texture2D blueBlock;
+	bool blueBlockLoaded;
 
 } PCUI;
 //Opens the raylib window.
@@ -24,5 +28,5 @@ void UI_Draw(const PCUI* ui);
 
 //Closes the raylib window.
 
-void UI_Close(void);
+void UI_Close(PCUI* ui);
 #endif
