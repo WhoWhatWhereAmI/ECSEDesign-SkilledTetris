@@ -12,8 +12,9 @@ int main(void)
     }
 
     // Main UI loop.
-    while (!UI_ShouldClose())
-    {
+    while (!UI_ShouldClose(&ui))
+    {   
+		UI_Update(&ui);
         UI_Draw(&ui);
     }
 

@@ -1,7 +1,16 @@
 #ifndef UI_H
 #define UI_H
+
 #include <raylib.h>
-//Block Texture
+
+#define UI_PLAYER_COUNT 2
+#define UI_PLAYER_NAME_MAX_LENGTH 12
+#define UI_PLAYER_SPRITE_COUNT 4
+
+
+/*
+    Identifies each Kitty block texture.
+*/
 typedef enum BlockTextureIndex
 {
     BLOCK_BLUE = 0,
@@ -16,31 +25,101 @@ typedef enum BlockTextureIndex
 
 } BlockTextureIndex;
 
-//Stores the basic settings for the PC UI.
 
+/*
+    Identifies the current PC UI page.
+*/
+typedef enum UIPage
+{
+    UI_PAGE_MAIN_MENU = 0,
+	UI_PAGE_PLAYER_SETUP,
+    UI_PAGE_PLAYING,
+    UI_PAGE_PAUSED,
+    UI_PAGE_GAME_OVER
+
+} UIPage;
+
+
+/*
+    Main menu options.
+*/
+typedef enum MainMenuOption
+{
+    MAIN_MENU_START = 0,
+    MAIN_MENU_EXIT,
+
+    MAIN_MENU_OPTION_COUNT
+
+} MainMenuOption;
+
+
+/*
+    Stores the PC UI settings, state and resources.
+*/
 typedef struct PCUI
 {
     int screenWidth;
     int screenHeight;
 
+    /*
+        Current page displayed by the PC UI.
+    */
+    UIPage currentPage;
+
+    /*
+        Currently selected main menu option.
+    */
+    int selectedMainMenuOption;
+
+    /*
+        Becomes true when the user chooses Exit.
+    */
+    bool shouldExit;
+
+    char playerNames
+        [UI_PLAYER_COUNT]
+		[UI_PLAYER_NAME_MAX_LENGTH + 1];
+	int playerNameLengths[UI_PLAYER_COUNT];
+    int activeSetupPlayer;
+	int selectedPlayerSprite[UI_PLAYER_COUNT];
+    bool setupError;
+
     Texture2D blockTextures[BLOCK_TEXTURE_COUNT];
-	bool blockTexturesLoaded[BLOCK_TEXTURE_COUNT];
+    bool blockTexturesLoaded[BLOCK_TEXTURE_COUNT];
 
+    Texture2D playerSprites[UI_PLAYER_SPRITE_COUNT];
+    bool playerSpritesLoaded[UI_PLAYER_SPRITE_COUNT];
 } PCUI;
-//Opens the raylib window.
-//Returns true if the UI starts successfully.
 
+
+/*
+    Opens the window and loads all UI resources.
+*/
 bool UI_Init(PCUI* ui);
 
-//Returns true when the user clicks the close button or presses the Escape key.
 
-bool UI_ShouldClose(void);
+/*
+    Updates keyboard navigation and page state.
+*/
+void UI_Update(PCUI* ui);
 
-//Draws one frame of the PC UI.
 
+/*
+    Returns true when the program should close.
+*/
+bool UI_ShouldClose(const PCUI* ui);
+
+
+/*
+    Draws one complete UI frame.
+*/
 void UI_Draw(const PCUI* ui);
 
-//Closes the raylib window.
 
+/*
+    Releases resources and closes the window.
+*/
 void UI_Close(PCUI* ui);
+
+
 #endif
