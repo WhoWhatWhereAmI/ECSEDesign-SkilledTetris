@@ -52,6 +52,18 @@ typedef enum MainMenuOption
 
 } MainMenuOption;
 
+/*
+    Game-over page options.
+*/
+typedef enum GameOverOption
+{
+    GAME_OVER_REMATCH = 0,
+    GAME_OVER_MAIN_MENU,
+
+    GAME_OVER_OPTION_COUNT
+
+} GameOverOption;
+
 
 /*
     Stores the PC UI settings, state and resources.
@@ -84,6 +96,10 @@ typedef struct PCUI
 	int selectedPlayerSprite[UI_PLAYER_COUNT];
     bool setupError;
 
+    int winnerIndex;
+    int selectedGameOverOption;
+    bool rematchRequested;
+
     Texture2D blockTextures[BLOCK_TEXTURE_COUNT];
     bool blockTexturesLoaded[BLOCK_TEXTURE_COUNT];
 
@@ -114,6 +130,15 @@ bool UI_ShouldClose(const PCUI* ui);
     Draws one complete UI frame.
 */
 void UI_Draw(const PCUI* ui);
+
+/*
+    Opens the game-over page and records
+    which player won.
+*/
+void UI_ShowGameOver(
+    PCUI* ui,
+    int winnerIndex
+);
 
 
 /*

@@ -43,6 +43,15 @@ static const char* const MAIN_MENU_LABELS
     "START GAME",
     "EXIT"
 };
+/*
+    Text displayed inside the game-over buttons.
+*/
+static const char* const GAME_OVER_LABELS
+[GAME_OVER_OPTION_COUNT] =
+{
+    "REMATCH",
+    "MAIN MENU"
+};
 
 
 /*
@@ -1742,41 +1751,175 @@ static void UI_DrawPausedPage(
 
 
 /*
-    Draws the temporary game-over page.
+    Draws the complete game-over page.
 */
 static void UI_DrawGameOverPage(
     const PCUI* ui
 )
 {
+    const char* winnerMessage;
+
+    const int winnerSpriteSize = 150;
+
+    const int buttonWidth = 380;
+    const int buttonHeight = 64;
+    const int buttonGap = 20;
+
+    int winnerSpriteX;
+    int winnerSpriteY;
+
+    int buttonX;
+    int buttonStartY;
+
+    int optionIndex;
+
     if (ui == NULL)
+    {
+        return;
+    }
+
+    if (ui->winnerIndex < 0 ||
+        ui->winnerIndex >= UI_PLAYER_COUNT)
     {
         return;
     }
 
     UI_DrawBackground(ui);
 
+    /*
+        Draw the page heading.
+    */
     UI_DrawCentredText(
         "GAME OVER",
         ui->screenWidth / 2,
-        150,
-        55,
+        45,
+        54,
         RAYWHITE
     );
 
     UI_DrawCentredText(
-        "WINNER DATA WILL BE CONNECTED LATER",
+        "LOCAL 1V1 COMPLETE",
         ui->screenWidth / 2,
-        285,
-        23,
-        Color{ 255, 225, 240, 255 }
+        110,
+        20,
+        Color{ 255, 218, 239, 255 }
+    );
+
+    /*
+        Draw the winner's avatar frame.
+    */
+    winnerSpriteX =
+        (ui->screenWidth - winnerSpriteSize) / 2;
+
+    winnerSpriteY = 155;
+
+    DrawRectangle(
+        winnerSpriteX + 8,
+        winnerSpriteY + 8,
+        winnerSpriteSize,
+        winnerSpriteSize,
+        Color{ 40, 20, 55, 120 }
+    );
+
+    DrawRectangle(
+        winnerSpriteX - 8,
+        winnerSpriteY - 8,
+        winnerSpriteSize + 16,
+        winnerSpriteSize + 16,
+        Color{ 255, 255, 255, 70 }
+    );
+
+    DrawRectangleLinesEx(
+        Rectangle{
+            (float)(winnerSpriteX - 8),
+            (float)(winnerSpriteY - 8),
+            (float)(winnerSpriteSize + 16),
+            (float)(winnerSpriteSize + 16)
+        },
+        4.0f,
+        RAYWHITE
+    );
+
+    /*
+        Draw the selected winner's sprite.
+    */
+    UI_DrawPlayerSprite(
+        ui,
+        ui->selectedPlayerSprite
+        [ui->winnerIndex],
+        winnerSpriteX,
+        winnerSpriteY,
+        winnerSpriteSize
+    );
+
+    /*
+        Draw the winner's name.
+    */
+    winnerMessage = TextFormat(
+        "%s WINS!",
+        ui->playerNames[ui->winnerIndex]
     );
 
     UI_DrawCentredText(
-        "ENTER OR ESC: MAIN MENU",
+        winnerMessage,
         ui->screenWidth / 2,
-        590,
-        22,
-        Color{ 255, 225, 240, 255 }
+        335,
+        42,
+        Color{ 255, 236, 145, 255 }
+    );
+
+    UI_DrawCentredText(
+        ui->winnerIndex == 0 ?
+        "PLAYER 1 VICTORY" :
+        "PLAYER 2 VICTORY",
+        ui->screenWidth / 2,
+        390,
+        20,
+        Color{ 255, 224, 240, 255 }
+    );
+
+    /*
+        Draw the Game Over menu.
+    */
+    buttonX =
+        (ui->screenWidth - buttonWidth) / 2;
+
+    buttonStartY = 445;
+
+    for (optionIndex = 0;
+        optionIndex < GAME_OVER_OPTION_COUNT;
+        optionIndex++)
+    {
+        UI_DrawMenuButton(
+            GAME_OVER_LABELS[optionIndex],
+            buttonX,
+            buttonStartY +
+            optionIndex *
+            (buttonHeight + buttonGap),
+            buttonWidth,
+            buttonHeight,
+            optionIndex ==
+            ui->selectedGameOverOption
+        );
+    }
+
+    /*
+        Draw controls.
+    */
+    UI_DrawCentredText(
+        "MOVE: W / S OR UP / DOWN",
+        ui->screenWidth / 2,
+        635,
+        18,
+        Color{ 238, 208, 233, 255 }
+    );
+
+    UI_DrawCentredText(
+        "SELECT: ENTER OR SPACE",
+        ui->screenWidth / 2,
+        666,
+        18,
+        Color{ 238, 208, 233, 255 }
     );
 }
 
@@ -1805,6 +1948,15 @@ bool UI_Init(
         MAIN_MENU_START;
 
     ui->shouldExit = false;
+    /*
+    Initialise game-over state.
+*/
+    ui->winnerIndex = 0;
+
+    ui->selectedGameOverOption =
+        GAME_OVER_REMATCH;
+
+    ui->rematchRequested = false;
 
     UI_ResetPlayerSetup(ui);
 
@@ -1870,7 +2022,42 @@ bool UI_Init(
     return true;
 }
 
+/*
+    Opens the game-over page and records
+    which player won.
+*/
+void UI_ShowGameOver(
+    PCUI* ui,
+    int winnerIndex
+)
+{
+    if (ui == NULL)
+    {
+        return;
+    }
 
+    /*
+        Reject invalid player indexes.
+    */
+    if (winnerIndex < 0 ||
+        winnerIndex >= UI_PLAYER_COUNT)
+    {
+        return;
+    }
+
+    ui->winnerIndex = winnerIndex;
+
+    /*
+        Select Rematch by default.
+    */
+    ui->selectedGameOverOption =
+        GAME_OVER_REMATCH;
+
+    ui->rematchRequested = false;
+
+    ui->currentPage =
+        UI_PAGE_GAME_OVER;
+}
 /*
     Updates keyboard input and page transitions.
 */
@@ -2123,9 +2310,87 @@ void UI_Update(
 
     case UI_PAGE_GAME_OVER:
     {
-        if (IsKeyPressed(KEY_ENTER) ||
-            IsKeyPressed(KEY_ESCAPE))
+        bool moveUp;
+        bool moveDown;
+        bool confirm;
+
+        moveUp =
+            IsKeyPressed(KEY_UP) ||
+            IsKeyPressed(KEY_W);
+
+        moveDown =
+            IsKeyPressed(KEY_DOWN) ||
+            IsKeyPressed(KEY_S);
+
+        confirm =
+            IsKeyPressed(KEY_ENTER) ||
+            IsKeyPressed(KEY_SPACE);
+
+        /*
+            Move upward through the menu.
+        */
+        if (moveUp)
         {
+            ui->selectedGameOverOption--;
+
+            if (ui->selectedGameOverOption < 0)
+            {
+                ui->selectedGameOverOption =
+                    GAME_OVER_OPTION_COUNT - 1;
+            }
+        }
+
+        /*
+            Move downward through the menu.
+        */
+        if (moveDown)
+        {
+            ui->selectedGameOverOption++;
+
+            if (ui->selectedGameOverOption >=
+                GAME_OVER_OPTION_COUNT)
+            {
+                ui->selectedGameOverOption = 0;
+            }
+        }
+
+        /*
+            Confirm the selected option.
+        */
+        if (confirm)
+        {
+            if (ui->selectedGameOverOption ==
+                GAME_OVER_REMATCH)
+            {
+                /*
+                    Tell game logic to reset both games.
+
+                    For now, return to the Playing page
+                    so the UI flow can be tested.
+                */
+                ui->rematchRequested = true;
+
+                ui->currentPage =
+                    UI_PAGE_PLAYING;
+            }
+            else if (
+                ui->selectedGameOverOption ==
+                GAME_OVER_MAIN_MENU)
+            {
+                ui->rematchRequested = false;
+
+                ui->currentPage =
+                    UI_PAGE_MAIN_MENU;
+            }
+        }
+
+        /*
+            Escape returns to the main menu.
+        */
+        if (IsKeyPressed(KEY_ESCAPE))
+        {
+            ui->rematchRequested = false;
+
             ui->currentPage =
                 UI_PAGE_MAIN_MENU;
         }
