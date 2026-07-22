@@ -1,0 +1,11 @@
+-- Note: nanosvg only supports static library linkage. Building static library.
+Downloading https://github.com/memononen/nanosvg/archive/93ce879dc4c04a3ef1758428ec80083c38610b1f.tar.gz -> memononen-nanosvg-93ce879dc4c04a3ef1758428ec80083c38610b1f.tar.gz
+Successfully downloaded memononen-nanosvg-93ce879dc4c04a3ef1758428ec80083c38610b1f.tar.gz
+-- Extracting source C:/Users/lenovo/AppData/Local/vcpkg/downloads/memononen-nanosvg-93ce879dc4c04a3ef1758428ec80083c38610b1f.tar.gz
+-- Applying patch fltk.patch
+-- Using source at D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/blds/nanosvg/src/3c38610b1f-dc4edc4939.clean
+-- Configuring x64-windows
+-- Building x64-windows-dbg
+-- Building x64-windows-rel
+-- Installing: D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/pkgs/nanosvg_x64-windows/share/nanosvg/copyright
+-- 正在执行生成后验证

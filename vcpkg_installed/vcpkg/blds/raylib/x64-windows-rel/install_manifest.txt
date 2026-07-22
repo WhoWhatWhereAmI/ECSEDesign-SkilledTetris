@@ -1,0 +1,12 @@
+D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/pkgs/raylib_x64-windows/lib/raylib.lib
+D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/pkgs/raylib_x64-windows/bin/raylib.dll
+D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/pkgs/raylib_x64-windows/include/raylib.h
+D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/pkgs/raylib_x64-windows/include/rcamera.h
+D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/pkgs/raylib_x64-windows/include/rlgl.h
+D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/pkgs/raylib_x64-windows/include/raymath.h
+D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/pkgs/raylib_x64-windows/lib/pkgconfig/raylib.pc
+D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/pkgs/raylib_x64-windows/lib/cmake/raylib/raylib-config-version.cmake
+D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/pkgs/raylib_x64-windows/lib/cmake/raylib/raylib-config-version.cmake
+D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/pkgs/raylib_x64-windows/lib/cmake/raylib/raylib-config.cmake
+D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/pkgs/raylib_x64-windows/lib/cmake/raylib/raylib-targets.cmake
+D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/pkgs/raylib_x64-windows/lib/cmake/raylib/raylib-targets-release.cmake

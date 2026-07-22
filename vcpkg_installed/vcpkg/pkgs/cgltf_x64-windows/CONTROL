@@ -1,0 +1,6 @@
+Package: cgltf
+Version: 1.15
+Architecture: x64-windows
+Multi-Arch: same
+Abi: 7749caf6b99040beb548ec4c07c8f97c43fce8e290dfbdb8b9a035362567e51b
+Description: Single-file glTF 2.0 loader and writer written in C99

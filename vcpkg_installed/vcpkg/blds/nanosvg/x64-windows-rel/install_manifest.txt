@@ -1,0 +1,8 @@
+D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/pkgs/nanosvg_x64-windows/lib/nanosvg.lib
+D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/pkgs/nanosvg_x64-windows/lib/nanosvgrast.lib
+D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/pkgs/nanosvg_x64-windows/include/nanosvg/nanosvg.h
+D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/pkgs/nanosvg_x64-windows/include/nanosvg/nanosvgrast.h
+D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/pkgs/nanosvg_x64-windows/lib/cmake/NanoSVG/NanoSVGTargets.cmake
+D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/pkgs/nanosvg_x64-windows/lib/cmake/NanoSVG/NanoSVGTargets-release.cmake
+D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/pkgs/nanosvg_x64-windows/lib/cmake/NanoSVG/NanoSVGConfig.cmake
+D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/pkgs/nanosvg_x64-windows/lib/cmake/NanoSVG/NanoSVGConfigVersion.cmake

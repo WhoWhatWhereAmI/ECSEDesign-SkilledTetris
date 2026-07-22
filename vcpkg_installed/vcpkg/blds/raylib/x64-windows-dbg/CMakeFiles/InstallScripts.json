@@ -1,0 +1,8 @@
+{
+	"InstallScripts" : 
+	[
+		"D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/blds/raylib/x64-windows-dbg/cmake_install.cmake",
+		"D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/blds/raylib/x64-windows-dbg/raylib/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

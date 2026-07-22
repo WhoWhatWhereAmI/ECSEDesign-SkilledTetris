@@ -1,0 +1,26 @@
+# ninja log v7
+249	938	8064008743495665	src/CMakeFiles/glfw.dir/null_window.c.obj	21478e3a02c47a5e
+99	1007	8064008741986053	src/CMakeFiles/glfw.dir/platform.c.obj	f32e5566c353a448
+312	1042	8064008744115653	src/CMakeFiles/glfw.dir/win32_time.c.obj	3b0abf28ad42ef25
+181	1075	8064008742812986	src/CMakeFiles/glfw.dir/osmesa_context.c.obj	162247582c0548f9
+291	1105	8064008743903958	src/CMakeFiles/glfw.dir/win32_module.c.obj	74482350ae7edb2
+203	1135	8064008743032387	src/CMakeFiles/glfw.dir/null_init.c.obj	11fe5dbd599c6dca
+272	1138	8064008743714226	src/CMakeFiles/glfw.dir/null_joystick.c.obj	e67f5f251fb3c904
+334	1144	8064008744345079	src/CMakeFiles/glfw.dir/win32_thread.c.obj	ebab533ceed87473
+226	1148	8064008743258057	src/CMakeFiles/glfw.dir/null_monitor.c.obj	9fc927890dc0e3e
+139	1152	8064008742388750	src/CMakeFiles/glfw.dir/window.c.obj	61c300713b3b9d25
+38	1156	8064008741376115	src/CMakeFiles/glfw.dir/init.c.obj	808896423278e294
+78	1160	8064008741772598	src/CMakeFiles/glfw.dir/monitor.c.obj	8962897e2cce736b
+119	1165	8064008742186799	src/CMakeFiles/glfw.dir/vulkan.c.obj	e5b5b39bbaffd84d
+355	1170	8064008744547990	src/CMakeFiles/glfw.dir/win32_init.c.obj	c93e83d6a87176e8
+160	1175	8064008742591162	src/CMakeFiles/glfw.dir/egl_context.c.obj	890e7f42dffaef62
+16	1179	8064008741162439	src/CMakeFiles/glfw.dir/context.c.obj	d172b5091c4b4192
+58	1184	8064008741578251	src/CMakeFiles/glfw.dir/input.c.obj	7c82b7a64e728b0c
+1105	1303	8064008752046530	src/CMakeFiles/glfw.dir/glfw.rc.res	8bfd5243802b44cd
+944	1525	8064008750445568	src/CMakeFiles/glfw.dir/win32_joystick.c.obj	b8614fbe998a9dc7
+1008	1557	8064008751075312	src/CMakeFiles/glfw.dir/win32_monitor.c.obj	a0824085164a8ae0
+1076	1586	8064008751749092	src/CMakeFiles/glfw.dir/wgl_context.c.obj	b8b6196b76ea5cf7
+1043	1651	8064008751427241	src/CMakeFiles/glfw.dir/win32_window.c.obj	8cc5ea6ff92a8c2d
+1651	2121	8064008761837384	src/glfw3.dll	fd7dcbc35732e066
+1651	2121	8064008761837384	src/glfw3dll.lib	fd7dcbc35732e066
+2121	2371	8064008762208549	CMakeFiles/install.util	28f78f0a8ca8e453

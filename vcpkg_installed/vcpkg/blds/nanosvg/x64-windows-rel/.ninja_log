@@ -1,0 +1,6 @@
+# ninja log v7
+30	305	8064008609088734	CMakeFiles/nanosvgrast.dir/nanosvgrast.c.obj	eaece8648cebfc37
+14	365	8064008608926151	CMakeFiles/nanosvg.dir/nanosvg.c.obj	141a07de4d05a3f2
+366	481	8064008612439242	nanosvg.lib	ee27a861ea340cad
+482	581	8064008613602591	nanosvgrast.lib	c2a64fe4c2e87e26
+581	771	8064008614593401	CMakeFiles/install.util	c2274960cc4ab3fa

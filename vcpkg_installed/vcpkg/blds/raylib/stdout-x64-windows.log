@@ -1,0 +1,46 @@
+Downloading https://github.com/raysan5/raylib/archive/6.0.tar.gz -> raysan5-raylib-6.0.tar.gz
+Successfully downloaded raysan5-raylib-6.0.tar.gz
+-- Extracting source C:/Users/lenovo/AppData/Local/vcpkg/downloads/raysan5-raylib-6.0.tar.gz
+-- Applying patch android.diff
+-- Applying patch fix-cgltf.patch
+-- Using source at D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/blds/raylib/src/6.0-abd625d2f0.clean
+-- De-vendoring 'cgltf.h'
+-- De-vendoring 'qoi.h'
+-- De-vendoring 'sdefl.h'
+-- De-vendoring 'sinfl.h'
+-- De-vendoring 'stb_image.h'
+-- De-vendoring 'stb_image_resize2.h'
+-- De-vendoring 'stb_image_write.h'
+-- De-vendoring 'stb_perlin.h'
+-- De-vendoring 'stb_rect_pack.h'
+-- De-vendoring 'stb_truetype.h'
+-- De-vendoring 'stb_vorbis.c'
+-- De-vendoring 'dr_flac.h'
+-- De-vendoring 'dr_mp3.h'
+-- De-vendoring 'dr_wav.h'
+-- De-vendoring 'miniaudio.h'
+-- Configuring x64-windows
+CMake Warning at D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/x64-windows/share/vcpkg-cmake/vcpkg_cmake_configure.cmake:344 (message):
+  The following variables are not used in CMakeLists.txt:
+
+      CMAKE_POLICY_DEFAULT_CMP0072
+
+  Please recheck them and remove the unnecessary options from the
+  `vcpkg_cmake_configure` call.
+
+  If these options should still be passed for whatever reason, please use the
+  `MAYBE_UNUSED_VARIABLES` argument.
+Call Stack (most recent call first):
+  C:/Users/lenovo/AppData/Local/vcpkg/registries/git-trees/9aaf16b023e24b53362077934b6ed40610176914/portfile.cmake:72 (vcpkg_cmake_configure)
+  scripts/ports.cmake:206 (include)
+
+
+-- Building x64-windows-dbg
+-- Building x64-windows-rel
+-- Fixing pkgconfig file: D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/pkgs/raylib_x64-windows/lib/pkgconfig/raylib.pc
+-- Using cached msys2-mingw-w64-x86_64-pkgconf-1~2.5.1-1-any.pkg.tar.zst
+-- Using cached msys2-msys2-runtime-3.6.5-1-x86_64.pkg.tar.zst
+-- Using msys root at C:/Users/lenovo/AppData/Local/vcpkg/downloads/tools/msys2/3e71d1f8e22ab23f
+-- Fixing pkgconfig file: D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/pkgs/raylib_x64-windows/debug/lib/pkgconfig/raylib.pc
+-- Installing: D:/A2026 S1/ECSE/ECSEDesign-SkilledTetris/vcpkg_installed/vcpkg/pkgs/raylib_x64-windows/share/raylib/copyright
+-- 正在执行生成后验证

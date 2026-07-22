@@ -1,0 +1,26 @@
+# ninja log v7
+276	899	8064008710963649	src/CMakeFiles/glfw.dir/win32_module.c.obj	4752667af1c30663
+98	943	8064008709192911	src/CMakeFiles/glfw.dir/platform.c.obj	562432b122888c7a
+257	970	8064008710780187	src/CMakeFiles/glfw.dir/null_joystick.c.obj	5e41b2514ba51efb
+296	998	8064008711170620	src/CMakeFiles/glfw.dir/win32_time.c.obj	a3d1d4c35b61c5fe
+317	1027	8064008711372892	src/CMakeFiles/glfw.dir/win32_thread.c.obj	6f94c3aab2131b53
+236	1105	8064008710569831	src/CMakeFiles/glfw.dir/null_window.c.obj	3009a3f96e51f8cd
+196	1110	8064008710163445	src/CMakeFiles/glfw.dir/null_init.c.obj	e3366b647d123c56
+176	1115	8064008709968029	src/CMakeFiles/glfw.dir/osmesa_context.c.obj	206e647e994e65f3
+16	1119	8064008708367354	src/CMakeFiles/glfw.dir/context.c.obj	5ec5e6e85e6cdb9b
+214	1125	8064008710343800	src/CMakeFiles/glfw.dir/null_monitor.c.obj	dbb6fed1d2b508c
+138	1131	8064008709584301	src/CMakeFiles/glfw.dir/window.c.obj	438884d4543e9da9
+157	1136	8064008709784130	src/CMakeFiles/glfw.dir/egl_context.c.obj	e9270e3fbd2c22ef
+338	1142	8064008711592096	src/CMakeFiles/glfw.dir/win32_init.c.obj	ab99a3a55da64d81
+118	1148	8064008709388923	src/CMakeFiles/glfw.dir/vulkan.c.obj	b2cca9540664d76f
+79	1153	8064008708997838	src/CMakeFiles/glfw.dir/monitor.c.obj	7e2b10f6939ac696
+38	1159	8064008708584822	src/CMakeFiles/glfw.dir/init.c.obj	b079bb33ebf57884
+59	1164	8064008708788964	src/CMakeFiles/glfw.dir/input.c.obj	e6a28423995153e8
+1027	1292	8064008718477771	src/CMakeFiles/glfw.dir/glfw.rc.res	2ec0d834cca41589
+909	1474	8064008717302290	src/CMakeFiles/glfw.dir/win32_joystick.c.obj	b4056ff24fbdff27
+998	1481	8064008718190231	src/CMakeFiles/glfw.dir/wgl_context.c.obj	44d41fad1b95a1d5
+970	1496	8064008717908407	src/CMakeFiles/glfw.dir/win32_window.c.obj	50f6a211e33dd81b
+943	1545	8064008717644937	src/CMakeFiles/glfw.dir/win32_monitor.c.obj	224faad1740b0797
+1545	2612	8064008734028086	src/glfw3.dll	5b005454384d9ac7
+1545	2612	8064008734028086	src/glfw3dll.lib	5b005454384d9ac7
+2612	3157	8064008734335557	CMakeFiles/install.util	ffe3359ee3079e0

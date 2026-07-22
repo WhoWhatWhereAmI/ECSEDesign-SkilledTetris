@@ -1,0 +1,10 @@
+# ninja log v7
+82	380	8064009269238847	raylib/CMakeFiles/raylib.dir/rshapes.c.obj	a22be76c545bbf5e
+100	1700	8064009269431814	raylib/CMakeFiles/raylib.dir/rtext.c.obj	225d54832f548445
+123	3534	8064009269662428	raylib/CMakeFiles/raylib.dir/rtextures.c.obj	2decc5489202f30c
+45	4887	8064009268877863	raylib/CMakeFiles/raylib.dir/rcore.c.obj	ca2f3262209c5de3
+64	5057	8064009269063179	raylib/CMakeFiles/raylib.dir/rmodels.c.obj	3467b5418c721f62
+23	6899	8064009268648081	raylib/CMakeFiles/raylib.dir/raudio.c.obj	e9f6bd150aaf0753
+6900	7283	8064009340925787	raylib/raylib.dll	2bdbab5665e13074
+6900	7283	8064009340925787	raylib/raylib.lib	2bdbab5665e13074
+7284	7682	8064009341269194	CMakeFiles/install.util	ebd8ac0512be77c4

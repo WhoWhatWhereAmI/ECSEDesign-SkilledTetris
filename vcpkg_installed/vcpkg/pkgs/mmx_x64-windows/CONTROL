@@ -1,0 +1,6 @@
+Package: mmx
+Version: 2025-03-19
+Architecture: x64-windows
+Multi-Arch: same
+Abi: a978de5e705c506ad56817cfefac25ab8762dc5e56005fcbc5e27ddd4606dbf8
+Description: Single header libraries for C/C++
