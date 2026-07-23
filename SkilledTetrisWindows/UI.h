@@ -108,6 +108,8 @@ typedef struct PCUI
         [UI_PLAYER_COUNT]
 		[UI_PLAYER_NAME_MAX_LENGTH + 1];
 	int playerNameLengths[UI_PLAYER_COUNT];
+    int playerScores[UI_PLAYER_COUNT];
+
     int activeSetupPlayer;
 	int selectedPlayerSprite[UI_PLAYER_COUNT];
     bool setupError;
@@ -160,7 +162,33 @@ void UI_ShowGameOver(
     PCUI* ui,
     int winnerIndex
 );
+/*
+    Displays an activation message
+    for one skill.
+*/
+void UI_ShowSkillMessage(
+    PCUI* ui,
+    UISkillMessageType skillType
+);
 
+
+/*
+    Updates the displayed score
+    for one player.
+*/
+void UI_SetPlayerScore(
+    PCUI* ui,
+    int playerIndex,
+    int score
+);
+
+
+/*
+    Resets both displayed scores to zero.
+*/
+void UI_ResetScores(
+    PCUI* ui
+);
 
 /*
     Releases resources and closes the window.

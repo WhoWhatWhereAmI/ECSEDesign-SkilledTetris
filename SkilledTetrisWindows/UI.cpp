@@ -1,6 +1,7 @@
 #include "UI.h"
 
 #include <stddef.h>
+#include <stdio.h>
 
 
 /*
@@ -43,6 +44,8 @@ static const char* const MAIN_MENU_LABELS
     "START GAME",
     "EXIT"
 };
+
+
 /*
     Text displayed inside the game-over buttons.
 */
@@ -72,10 +75,11 @@ static void UI_DrawCentredText(
         return;
     }
 
-    textWidth = MeasureText(
-        text,
-        fontSize
-    );
+    textWidth =
+        MeasureText(
+            text,
+            fontSize
+        );
 
     DrawText(
         text,
@@ -85,6 +89,121 @@ static void UI_DrawCentredText(
         colour
     );
 }
+
+
+/*
+    Draws the final controller hints
+    at the bottom of the Playing page.
+*/
+static void UI_DrawPlayingHints(
+    const PCUI* ui
+)
+{
+    if (ui == NULL)
+    {
+        return;
+    }
+
+    UI_DrawCentredText(
+        "LEFT / RIGHT: MOVE    UP: ROTATE    DOWN: SPEED UP",
+        ui->screenWidth / 2,
+        642,
+        17,
+        Color{ 255, 226, 240, 255 }
+    );
+
+    UI_DrawCentredText(
+        "Y: CONFIRM / MENU    X: DROP",
+        ui->screenWidth / 2,
+        672,
+        18,
+        Color{ 255, 226, 240, 255 }
+    );
+}
+
+
+/*
+    Draws one player's score inside a panel.
+*/
+static void UI_DrawPlayerScorePanel(
+    const PCUI* ui,
+    int playerIndex,
+    int x,
+    int y,
+    int width,
+    int height
+)
+{
+    char scoreText[64];
+
+    if (ui == NULL)
+    {
+        return;
+    }
+
+    if (playerIndex < 0 ||
+        playerIndex >= UI_PLAYER_COUNT)
+    {
+        return;
+    }
+
+    snprintf(
+        scoreText,
+        sizeof(scoreText),
+        "SCORE: %d",
+        ui->playerScores[playerIndex]
+    );
+
+    /*
+        Panel shadow.
+    */
+    DrawRectangle(
+        x + 5,
+        y + 5,
+        width,
+        height,
+        Color{ 25, 13, 35, 120 }
+    );
+
+    /*
+        Panel background.
+    */
+    DrawRectangle(
+        x,
+        y,
+        width,
+        height,
+        Color{ 67, 38, 91, 235 }
+    );
+
+    DrawRectangleLinesEx(
+        Rectangle{
+            (float)x,
+            (float)y,
+            (float)width,
+            (float)height
+        },
+        3.0f,
+        Color{ 226, 188, 232, 255 }
+    );
+
+    UI_DrawCentredText(
+        ui->playerNames[playerIndex],
+        x + width / 2,
+        y + 10,
+        18,
+        Color{ 248, 221, 240, 255 }
+    );
+
+    UI_DrawCentredText(
+        scoreText,
+        x + width / 2,
+        y + 39,
+        25,
+        RAYWHITE
+    );
+}
+
 
 /*
     Returns the main title for one skill.
@@ -214,6 +333,8 @@ static Color UI_GetSkillMessageColour(
     }
     }
 }
+
+
 /*
     Draws the common background.
 */
@@ -269,7 +390,8 @@ static void UI_UnloadBlockTextures(
                 ui->blockTextures[index]
             );
 
-            ui->blockTexturesLoaded[index] = false;
+            ui->blockTexturesLoaded[index] =
+                false;
         }
     }
 }
@@ -299,7 +421,8 @@ static void UI_UnloadPlayerSprites(
                 ui->playerSprites[index]
             );
 
-            ui->playerSpritesLoaded[index] = false;
+            ui->playerSpritesLoaded[index] =
+                false;
         }
     }
 }
@@ -582,6 +705,7 @@ static void UI_ResetPlayerSetup(
     ui->setupError = false;
 }
 
+
 /*
     Gives a player a default name when
     no name has been entered.
@@ -626,9 +750,6 @@ static void UI_SetDefaultPlayerName(
         characterIndex++;
     }
 
-    /*
-        Add the C string terminator.
-    */
     ui->playerNames[playerIndex]
         [characterIndex] =
         '\0';
@@ -636,6 +757,8 @@ static void UI_SetDefaultPlayerName(
     ui->playerNameLengths[playerIndex] =
         characterIndex;
 }
+
+
 /*
     Checks whether one character can be used
     inside a player name.
@@ -674,7 +797,8 @@ static bool UI_IsAllowedNameCharacter(
 
 
 /*
-    Adds one typed character to the active player's name.
+    Adds one typed character
+    to the active player's name.
 */
 static void UI_AddNameCharacter(
     PCUI* ui,
@@ -694,7 +818,8 @@ static void UI_AddNameCharacter(
         return;
     }
 
-    playerIndex = ui->activeSetupPlayer;
+    playerIndex =
+        ui->activeSetupPlayer;
 
     nameLength =
         ui->playerNameLengths[playerIndex];
@@ -722,8 +847,8 @@ static void UI_AddNameCharacter(
 
 
 /*
-    Removes the final character from
-    the active player's name.
+    Removes the final character
+    from the active player's name.
 */
 static void UI_RemoveNameCharacter(
     PCUI* ui
@@ -737,7 +862,8 @@ static void UI_RemoveNameCharacter(
         return;
     }
 
-    playerIndex = ui->activeSetupPlayer;
+    playerIndex =
+        ui->activeSetupPlayer;
 
     nameLength =
         ui->playerNameLengths[playerIndex];
@@ -761,8 +887,8 @@ static void UI_RemoveNameCharacter(
 
 
 /*
-    Selects the previous avatar for
-    the active player.
+    Selects the previous avatar
+    for the active player.
 */
 static void UI_SelectPreviousSprite(
     PCUI* ui
@@ -775,7 +901,8 @@ static void UI_SelectPreviousSprite(
         return;
     }
 
-    playerIndex = ui->activeSetupPlayer;
+    playerIndex =
+        ui->activeSetupPlayer;
 
     ui->selectedPlayerSprite[playerIndex]--;
 
@@ -788,8 +915,8 @@ static void UI_SelectPreviousSprite(
 
 
 /*
-    Selects the next avatar for
-    the active player.
+    Selects the next avatar
+    for the active player.
 */
 static void UI_SelectNextSprite(
     PCUI* ui
@@ -802,7 +929,8 @@ static void UI_SelectNextSprite(
         return;
     }
 
-    playerIndex = ui->activeSetupPlayer;
+    playerIndex =
+        ui->activeSetupPlayer;
 
     ui->selectedPlayerSprite[playerIndex]++;
 
@@ -887,10 +1015,11 @@ static void UI_DrawMenuButton(
         borderColour
     );
 
-    textWidth = MeasureText(
-        text,
-        fontSize
-    );
+    textWidth =
+        MeasureText(
+            text,
+            fontSize
+        );
 
     textX =
         x + (width - textWidth) / 2;
@@ -918,6 +1047,7 @@ static void UI_DrawMenuButton(
     }
 }
 
+
 /*
     Draws the currently active skill message.
 */
@@ -933,7 +1063,6 @@ static void UI_DrawSkillMessage(
 
     int boxX;
     int boxY;
-
     int progressWidth;
 
     float timeRatio;
@@ -987,10 +1116,6 @@ static void UI_DrawSkillMessage(
 
     boxY = 292;
 
-    /*
-        Calculate the remaining time ratio
-        for the progress bar.
-    */
     if (ui->skillMessageDuration > 0.0f)
     {
         timeRatio =
@@ -1066,9 +1191,6 @@ static void UI_DrawSkillMessage(
         accentColour
     );
 
-    /*
-        Small heading.
-    */
     UI_DrawCentredText(
         "SKILL ACTIVATED",
         ui->screenWidth / 2,
@@ -1077,9 +1199,6 @@ static void UI_DrawSkillMessage(
         Color{ 235, 218, 239, 255 }
     );
 
-    /*
-        Skill name.
-    */
     UI_DrawCentredText(
         title,
         ui->screenWidth / 2,
@@ -1088,9 +1207,6 @@ static void UI_DrawSkillMessage(
         RAYWHITE
     );
 
-    /*
-        Skill description.
-    */
     UI_DrawCentredText(
         description,
         ui->screenWidth / 2,
@@ -1099,9 +1215,6 @@ static void UI_DrawSkillMessage(
         Color{ 245, 226, 238, 255 }
     );
 
-    /*
-        Progress bar background.
-    */
     DrawRectangle(
         boxX + progressMargin,
         boxY + boxHeight -
@@ -1113,9 +1226,6 @@ static void UI_DrawSkillMessage(
         Color{ 21, 15, 29, 190 }
     );
 
-    /*
-        Progress bar remaining time.
-    */
     DrawRectangle(
         boxX + progressMargin,
         boxY + boxHeight -
@@ -1126,6 +1236,8 @@ static void UI_DrawSkillMessage(
         accentColour
     );
 }
+
+
 /*
     Draws the main menu.
 */
@@ -1165,15 +1277,17 @@ static void UI_DrawMainMenu(
     title = "KITTY BLOCK BATTLE";
     subtitle = "A SKILLED TETRIS BATTLE";
 
-    titleWidth = MeasureText(
-        title,
-        titleFontSize
-    );
+    titleWidth =
+        MeasureText(
+            title,
+            titleFontSize
+        );
 
-    subtitleWidth = MeasureText(
-        subtitle,
-        subtitleFontSize
-    );
+    subtitleWidth =
+        MeasureText(
+            subtitle,
+            subtitleFontSize
+        );
 
     UI_DrawBackground(ui);
 
@@ -1194,9 +1308,10 @@ static void UI_DrawMainMenu(
     );
 
     decorationWidth =
-        BLOCK_TEXTURE_COUNT * decorationSize
-        + (BLOCK_TEXTURE_COUNT - 1)
-        * decorationGap;
+        BLOCK_TEXTURE_COUNT *
+        decorationSize +
+        (BLOCK_TEXTURE_COUNT - 1) *
+        decorationGap;
 
     decorationStartX =
         (ui->screenWidth - decorationWidth) / 2;
@@ -1328,28 +1443,20 @@ static void UI_DrawPlayerSetupPanel(
     if (playerIndex == 0)
     {
         playerLabel = "PLAYER 1";
-    }
-    else
-    {
-        playerLabel = "PLAYER 2";
-    }
-
-    /*
-    Display the default name as placeholder text.
-*/
-    if (playerIndex == 0)
-    {
         placeholder = "PLAYER 1";
     }
     else
     {
+        playerLabel = "PLAYER 2";
         placeholder = "PLAYER 2";
     }
 
     active =
-        ui->activeSetupPlayer == playerIndex;
+        ui->activeSetupPlayer ==
+        playerIndex;
 
-    panelCentreX = x + width / 2;
+    panelCentreX =
+        x + width / 2;
 
     panelColour =
         Color{ 66, 34, 92, 220 };
@@ -1365,9 +1472,6 @@ static void UI_DrawPlayerSetupPanel(
             Color{ 202, 157, 216, 255 };
     }
 
-    /*
-        Panel shadow.
-    */
     DrawRectangle(
         x + 8,
         y + 8,
@@ -1376,9 +1480,6 @@ static void UI_DrawPlayerSetupPanel(
         Color{ 39, 19, 54, 120 }
     );
 
-    /*
-        Panel background.
-    */
     DrawRectangle(
         x,
         y,
@@ -1387,9 +1488,6 @@ static void UI_DrawPlayerSetupPanel(
         panelColour
     );
 
-    /*
-        Active-player border.
-    */
     DrawRectangleLinesEx(
         Rectangle{
             (float)x,
@@ -1420,13 +1518,11 @@ static void UI_DrawPlayerSetupPanel(
         );
     }
 
-    /*
-        Avatar frame.
-    */
     spriteSize = 128;
 
     spriteX =
-        panelCentreX - spriteSize / 2;
+        panelCentreX -
+        spriteSize / 2;
 
     spriteY = y + 95;
 
@@ -1446,9 +1542,6 @@ static void UI_DrawPlayerSetupPanel(
         spriteSize
     );
 
-    /*
-        Avatar-selection arrows.
-    */
     DrawText(
         "<",
         x + 70,
@@ -1477,10 +1570,9 @@ static void UI_DrawPlayerSetupPanel(
         Color{ 230, 202, 232, 255 }
     );
 
-    /*
-        Name input box.
-    */
-    inputWidth = width - 90;
+    inputWidth =
+        width - 90;
+
     inputHeight = 62;
 
     inputX = x + 45;
@@ -1521,8 +1613,11 @@ static void UI_DrawPlayerSetupPanel(
         borderColour
     );
 
-    textX = inputX + 18;
-    textY = inputY + 15;
+    textX =
+        inputX + 18;
+
+    textY =
+        inputY + 15;
 
     if (ui->playerNameLengths[playerIndex] == 0)
     {
@@ -1545,9 +1640,6 @@ static void UI_DrawPlayerSetupPanel(
         );
     }
 
-    /*
-        Blinking name-input cursor.
-    */
     cursorVisible =
         ((int)(GetTime() * 2.0) % 2) == 0;
 
@@ -1558,7 +1650,8 @@ static void UI_DrawPlayerSetupPanel(
             MeasureText(
                 ui->playerNames[playerIndex],
                 28
-            ) + 3;
+            ) +
+            3;
 
         DrawRectangle(
             cursorX,
@@ -1601,9 +1694,6 @@ static void UI_DrawPlayerSetupPage(
         Color{ 255, 217, 238, 255 }
     );
 
-    /*
-        Player 1 setup panel.
-    */
     UI_DrawPlayerSetupPanel(
         ui,
         0,
@@ -1613,9 +1703,6 @@ static void UI_DrawPlayerSetupPage(
         430
     );
 
-    /*
-        Player 2 setup panel.
-    */
     UI_DrawPlayerSetupPanel(
         ui,
         1,
@@ -1625,9 +1712,6 @@ static void UI_DrawPlayerSetupPage(
         430
     );
 
-    /*
-        Display the confirmation instruction.
-    */
     if (ui->activeSetupPlayer == 0)
     {
         UI_DrawCentredText(
@@ -1747,7 +1831,8 @@ static void UI_DrawEmptyBoard(
 
 
 /*
-    Draws a placeholder for the next-piece panel.
+    Draws a placeholder
+    for the next-piece panel.
 */
 static void UI_DrawNextPanel(
     int x,
@@ -1828,22 +1913,38 @@ static void UI_DrawPlayingPage(
     int leftPlayerCentreX;
     int rightPlayerCentreX;
 
+    char player1ScoreText[64];
+    char player2ScoreText[64];
+
     if (ui == NULL)
     {
         return;
     }
 
     leftPlayerCentreX =
-        leftBoardX + boardWidth / 2;
+        leftBoardX +
+        boardWidth / 2;
 
     rightPlayerCentreX =
-        rightBoardX + boardWidth / 2;
+        rightBoardX +
+        boardWidth / 2;
+
+    snprintf(
+        player1ScoreText,
+        sizeof(player1ScoreText),
+        "SCORE: %d",
+        ui->playerScores[0]
+    );
+
+    snprintf(
+        player2ScoreText,
+        sizeof(player2ScoreText),
+        "SCORE: %d",
+        ui->playerScores[1]
+    );
 
     UI_DrawBackground(ui);
 
-    /*
-        Central page title.
-    */
     UI_DrawCentredText(
         "LOCAL 1V1",
         ui->screenWidth / 2,
@@ -1853,7 +1954,7 @@ static void UI_DrawPlayingPage(
     );
 
     /*
-        Player 1 avatar and name.
+        Player 1 avatar.
     */
     UI_DrawPlayerSprite(
         ui,
@@ -1863,31 +1964,61 @@ static void UI_DrawPlayingPage(
         64
     );
 
+    /*
+        Player 1 name.
+    */
     UI_DrawCentredText(
         ui->playerNames[0],
         leftPlayerCentreX + 20,
-        50,
-        27,
+        41,
+        26,
         Color{ 226, 237, 255, 255 }
     );
 
     /*
-        Player 2 avatar and name.
+        Player 1 score.
+    */
+    UI_DrawCentredText(
+        player1ScoreText,
+        leftPlayerCentreX + 20,
+        74,
+        18,
+        Color{ 255, 238, 162, 255 }
+    );
+
+    /*
+        Player 2 avatar.
     */
     UI_DrawPlayerSprite(
         ui,
         ui->selectedPlayerSprite[1],
-        rightBoardX + boardWidth - 64,
+        rightBoardX +
+        boardWidth -
+        64,
         28,
         64
     );
 
+    /*
+        Player 2 name.
+    */
     UI_DrawCentredText(
         ui->playerNames[1],
         rightPlayerCentreX - 20,
-        50,
-        27,
+        41,
+        26,
         Color{ 255, 226, 235, 255 }
+    );
+
+    /*
+        Player 2 score.
+    */
+    UI_DrawCentredText(
+        player2ScoreText,
+        rightPlayerCentreX - 20,
+        74,
+        18,
+        Color{ 255, 238, 162, 255 }
     );
 
     /*
@@ -2004,29 +2135,39 @@ static void UI_DrawPlayingPage(
         Color{ 240, 211, 235, 255 }
     );
 
-    UI_DrawCentredText(
-        "ESC: PAUSE",
-        ui->screenWidth / 2,
-        672,
-        18,
-        Color{ 255, 226, 240, 255 }
-    );
-	UI_DrawSkillMessage(ui);
+    /*
+        Final controller hints.
+    */
+    UI_DrawPlayingHints(ui);
+
+    /*
+        Draw the skill message last.
+    */
+    UI_DrawSkillMessage(ui);
 }
 
 
 /*
-    Draws the temporary pause page.
+    Draws the complete pause page.
 */
 static void UI_DrawPausedPage(
     const PCUI* ui
 )
 {
+    const int panelX = 365;
+    const int panelY = 130;
+    const int panelWidth = 550;
+    const int panelHeight = 460;
+
     if (ui == NULL)
     {
         return;
     }
 
+    /*
+        Draw the Playing page behind
+        the pause overlay.
+    */
     UI_DrawPlayingPage(ui);
 
     /*
@@ -2037,23 +2178,37 @@ static void UI_DrawPausedPage(
         0,
         ui->screenWidth,
         ui->screenHeight,
-        Color{ 20, 10, 29, 190 }
+        Color{ 20, 10, 29, 205 }
     );
 
+    /*
+        Pause-panel shadow.
+    */
     DrawRectangle(
-        430,
-        205,
-        420,
-        300,
-        Color{ 75, 41, 102, 245 }
+        panelX + 9,
+        panelY + 9,
+        panelWidth,
+        panelHeight,
+        Color{ 25, 12, 35, 140 }
+    );
+
+    /*
+        Pause panel.
+    */
+    DrawRectangle(
+        panelX,
+        panelY,
+        panelWidth,
+        panelHeight,
+        Color{ 75, 41, 102, 248 }
     );
 
     DrawRectangleLinesEx(
         Rectangle{
-            430.0f,
-            205.0f,
-            420.0f,
-            300.0f
+            (float)panelX,
+            (float)panelY,
+            (float)panelWidth,
+            (float)panelHeight
         },
         4.0f,
         RAYWHITE
@@ -2062,15 +2217,55 @@ static void UI_DrawPausedPage(
     UI_DrawCentredText(
         "GAME PAUSED",
         ui->screenWidth / 2,
-        245,
+        panelY + 35,
         42,
         RAYWHITE
     );
 
     UI_DrawCentredText(
+        "CURRENT SCORES",
+        ui->screenWidth / 2,
+        panelY + 100,
+        22,
+        Color{ 255, 220, 239, 255 }
+    );
+
+    /*
+        Player 1 score.
+    */
+    UI_DrawPlayerScorePanel(
+        ui,
+        0,
+        panelX + 35,
+        panelY + 145,
+        220,
+        92
+    );
+
+    /*
+        Player 2 score.
+    */
+    UI_DrawPlayerScorePanel(
+        ui,
+        1,
+        panelX +
+        panelWidth -
+        255,
+        panelY + 145,
+        220,
+        92
+    );
+
+    /*
+        Temporary keyboard controls.
+
+        These can be replaced when
+        the ESP32 controllers are connected.
+    */
+    UI_DrawCentredText(
         "ESC: RESUME",
         ui->screenWidth / 2,
-        340,
+        panelY + 285,
         24,
         Color{ 255, 226, 240, 255 }
     );
@@ -2078,9 +2273,17 @@ static void UI_DrawPausedPage(
     UI_DrawCentredText(
         "M: MAIN MENU",
         ui->screenWidth / 2,
-        395,
+        panelY + 340,
         24,
         Color{ 255, 226, 240, 255 }
+    );
+
+    UI_DrawCentredText(
+        "CONTROLLER INPUT WILL BE CONNECTED LATER",
+        ui->screenWidth / 2,
+        panelY + 405,
+        16,
+        Color{ 226, 199, 230, 255 }
     );
 }
 
@@ -2121,9 +2324,6 @@ static void UI_DrawGameOverPage(
 
     UI_DrawBackground(ui);
 
-    /*
-        Draw the page heading.
-    */
     UI_DrawCentredText(
         "GAME OVER",
         ui->screenWidth / 2,
@@ -2140,11 +2340,10 @@ static void UI_DrawGameOverPage(
         Color{ 255, 218, 239, 255 }
     );
 
-    /*
-        Draw the winner's avatar frame.
-    */
     winnerSpriteX =
-        (ui->screenWidth - winnerSpriteSize) / 2;
+        (ui->screenWidth -
+            winnerSpriteSize) /
+        2;
 
     winnerSpriteY = 155;
 
@@ -2175,9 +2374,6 @@ static void UI_DrawGameOverPage(
         RAYWHITE
     );
 
-    /*
-        Draw the selected winner's sprite.
-    */
     UI_DrawPlayerSprite(
         ui,
         ui->selectedPlayerSprite
@@ -2187,13 +2383,11 @@ static void UI_DrawGameOverPage(
         winnerSpriteSize
     );
 
-    /*
-        Draw the winner's name.
-    */
-    winnerMessage = TextFormat(
-        "%s WINS!",
-        ui->playerNames[ui->winnerIndex]
-    );
+    winnerMessage =
+        TextFormat(
+            "%s WINS!",
+            ui->playerNames[ui->winnerIndex]
+        );
 
     UI_DrawCentredText(
         winnerMessage,
@@ -2213,11 +2407,10 @@ static void UI_DrawGameOverPage(
         Color{ 255, 224, 240, 255 }
     );
 
-    /*
-        Draw the Game Over menu.
-    */
     buttonX =
-        (ui->screenWidth - buttonWidth) / 2;
+        (ui->screenWidth -
+            buttonWidth) /
+        2;
 
     buttonStartY = 445;
 
@@ -2238,9 +2431,6 @@ static void UI_DrawGameOverPage(
         );
     }
 
-    /*
-        Draw controls.
-    */
     UI_DrawCentredText(
         "MOVE: W / S OR UP / DOWN",
         ui->screenWidth / 2,
@@ -2283,23 +2473,31 @@ bool UI_Init(
         MAIN_MENU_START;
 
     ui->shouldExit = false;
+
     /*
-    Initialise game-over state.
-*/
+        Initialise scores.
+    */
+    ui->playerScores[0] = 0;
+    ui->playerScores[1] = 0;
+
+    /*
+        Initialise game-over state.
+    */
     ui->winnerIndex = 0;
 
     ui->selectedGameOverOption =
         GAME_OVER_REMATCH;
 
     ui->rematchRequested = false;
-    // initialise the skill message system
+
+    /*
+        Initialise skill-message state.
+    */
     ui->activeSkillMessage =
         UI_SKILL_MESSAGE_NONE;
 
     ui->skillMessageVisible = false;
-
     ui->skillMessageDuration = 2.6f;
-
     ui->skillMessageTimeRemaining = 0.0f;
 
     UI_ResetPlayerSetup(ui);
@@ -2366,6 +2564,7 @@ bool UI_Init(
     return true;
 }
 
+
 /*
     Opens the game-over page and records
     which player won.
@@ -2380,20 +2579,15 @@ void UI_ShowGameOver(
         return;
     }
 
-    /*
-        Reject invalid player indexes.
-    */
     if (winnerIndex < 0 ||
         winnerIndex >= UI_PLAYER_COUNT)
     {
         return;
     }
 
-    ui->winnerIndex = winnerIndex;
+    ui->winnerIndex =
+        winnerIndex;
 
-    /*
-        Select Rematch by default.
-    */
     ui->selectedGameOverOption =
         GAME_OVER_REMATCH;
 
@@ -2403,8 +2597,10 @@ void UI_ShowGameOver(
         UI_PAGE_GAME_OVER;
 }
 
+
 /*
-    Displays an activation message for one skill.
+    Displays an activation message
+    for one skill.
 */
 void UI_ShowSkillMessage(
     PCUI* ui,
@@ -2422,19 +2618,73 @@ void UI_ShowSkillMessage(
         return;
     }
 
-    ui->activeSkillMessage = skillType;
+    ui->activeSkillMessage =
+        skillType;
 
-    ui->skillMessageVisible = true;
+    ui->skillMessageVisible =
+        true;
 
     ui->skillMessageTimeRemaining =
         ui->skillMessageDuration;
 }
 
-/*
-    Updates the skill message display timer.
 
-    The timer is only updated while the
-    Playing page is active.
+/*
+    Updates the displayed score
+    for one player.
+*/
+void UI_SetPlayerScore(
+    PCUI* ui,
+    int playerIndex,
+    int score
+)
+{
+    if (ui == NULL)
+    {
+        return;
+    }
+
+    if (playerIndex < 0 ||
+        playerIndex >= UI_PLAYER_COUNT)
+    {
+        return;
+    }
+
+    if (score < 0)
+    {
+        score = 0;
+    }
+
+    ui->playerScores[playerIndex] =
+        score;
+}
+
+
+/*
+    Resets both displayed scores.
+*/
+void UI_ResetScores(
+    PCUI* ui
+)
+{
+    int playerIndex;
+
+    if (ui == NULL)
+    {
+        return;
+    }
+
+    for (playerIndex = 0;
+        playerIndex < UI_PLAYER_COUNT;
+        playerIndex++)
+    {
+        ui->playerScores[playerIndex] = 0;
+    }
+}
+
+
+/*
+    Updates the skill-message timer.
 */
 static void UI_UpdateSkillMessage(
     PCUI* ui
@@ -2463,6 +2713,8 @@ static void UI_UpdateSkillMessage(
             UI_SKILL_MESSAGE_NONE;
     }
 }
+
+
 /*
     Updates keyboard input and page transitions.
 */
@@ -2543,17 +2795,13 @@ void UI_Update(
         break;
     }
 
+
     case UI_PAGE_PLAYER_SETUP:
     {
         int character;
 
-        /*
-            Read typed keyboard characters.
-
-            This is optional because controller users
-            can keep the default player names.
-        */
-        character = GetCharPressed();
+        character =
+            GetCharPressed();
 
         while (character > 0)
         {
@@ -2566,19 +2814,11 @@ void UI_Update(
                 GetCharPressed();
         }
 
-        /*
-            Delete the final character from
-            the active player's name.
-        */
         if (IsKeyPressed(KEY_BACKSPACE))
         {
             UI_RemoveNameCharacter(ui);
         }
 
-        /*
-            Select a character sprite for
-            the active player.
-        */
         if (IsKeyPressed(KEY_LEFT))
         {
             UI_SelectPreviousSprite(ui);
@@ -2589,16 +2829,11 @@ void UI_Update(
             UI_SelectNextSprite(ui);
         }
 
-        /*
-            Switch between Player 1 and Player 2.
-
-            W and S are not used here because
-            they may be typed inside a name.
-        */
         if (IsKeyPressed(KEY_TAB))
         {
             ui->activeSetupPlayer =
-                1 - ui->activeSetupPlayer;
+                1 -
+                ui->activeSetupPlayer;
 
             ui->setupError = false;
         }
@@ -2615,9 +2850,6 @@ void UI_Update(
             ui->setupError = false;
         }
 
-        /*
-            Confirm the active player's setup.
-        */
         if (IsKeyPressed(KEY_ENTER))
         {
             int playerIndex;
@@ -2625,10 +2857,6 @@ void UI_Update(
             playerIndex =
                 ui->activeSetupPlayer;
 
-            /*
-                Use PLAYER 1 or PLAYER 2 when
-                no custom name has been entered.
-            */
             if (ui->playerNameLengths[playerIndex] == 0)
             {
                 UI_SetDefaultPlayerName(
@@ -2639,19 +2867,11 @@ void UI_Update(
 
             if (playerIndex == 0)
             {
-                /*
-                    Player 1 is complete.
-                    Continue to Player 2.
-                */
                 ui->activeSetupPlayer = 1;
                 ui->setupError = false;
             }
             else
             {
-                /*
-                    Player 1 may still be empty when
-                    the user switched directly to Player 2.
-                */
                 if (ui->playerNameLengths[0] == 0)
                 {
                     UI_SetDefaultPlayerName(
@@ -2660,20 +2880,19 @@ void UI_Update(
                     );
                 }
 
-                /*
-                    Player 2 has already been assigned
-                    either a typed or default name.
-                */
                 ui->setupError = false;
+
+                /*
+                    Start every new match
+                    with zero scores.
+                */
+                UI_ResetScores(ui);
 
                 ui->currentPage =
                     UI_PAGE_PLAYING;
             }
         }
 
-        /*
-            Return to the main menu.
-        */
         if (IsKeyPressed(KEY_ESCAPE))
         {
             ui->currentPage =
@@ -2685,18 +2904,15 @@ void UI_Update(
         break;
     }
 
+
     case UI_PAGE_PLAYING:
     {
-        /*
-        Update the active skill message timer.
-        */
         UI_UpdateSkillMessage(ui);
-        /*
-    Temporary skill message test keys.
 
-    These can be removed after SkillManager
-    is connected to the UI.
-*/
+        /*
+            F1 to F5 remain the five
+            skill test keys.
+        */
         if (IsKeyPressed(KEY_F1))
         {
             UI_ShowSkillMessage(
@@ -2737,6 +2953,39 @@ void UI_Update(
             );
         }
 
+        /*
+            Temporary score tests.
+
+            8 adds 100 points to Player 1.
+            9 adds 100 points to Player 2.
+
+            Remove these when real Game score
+            data is connected.
+        */
+        if (IsKeyPressed(KEY_EIGHT))
+        {
+            UI_SetPlayerScore(
+                ui,
+                0,
+                ui->playerScores[0] + 100
+            );
+        }
+
+        if (IsKeyPressed(KEY_NINE))
+        {
+            UI_SetPlayerScore(
+                ui,
+                1,
+                ui->playerScores[1] + 100
+            );
+        }
+
+        /*
+            Escape temporarily opens Pause.
+
+            This will later be replaced
+            by the controller Y button.
+        */
         if (IsKeyPressed(KEY_ESCAPE))
         {
             ui->currentPage =
@@ -2745,6 +2994,7 @@ void UI_Update(
 
         break;
     }
+
 
     case UI_PAGE_PAUSED:
     {
@@ -2762,6 +3012,7 @@ void UI_Update(
 
         break;
     }
+
 
     case UI_PAGE_GAME_OVER:
     {
@@ -2781,9 +3032,6 @@ void UI_Update(
             IsKeyPressed(KEY_ENTER) ||
             IsKeyPressed(KEY_SPACE);
 
-        /*
-            Move upward through the menu.
-        */
         if (moveUp)
         {
             ui->selectedGameOverOption--;
@@ -2795,9 +3043,6 @@ void UI_Update(
             }
         }
 
-        /*
-            Move downward through the menu.
-        */
         if (moveDown)
         {
             ui->selectedGameOverOption++;
@@ -2809,21 +3054,17 @@ void UI_Update(
             }
         }
 
-        /*
-            Confirm the selected option.
-        */
         if (confirm)
         {
             if (ui->selectedGameOverOption ==
                 GAME_OVER_REMATCH)
             {
-                /*
-                    Tell game logic to reset both games.
-
-                    For now, return to the Playing page
-                    so the UI flow can be tested.
-                */
                 ui->rematchRequested = true;
+
+                /*
+                    Reset displayed scores.
+                */
+                UI_ResetScores(ui);
 
                 ui->currentPage =
                     UI_PAGE_PLAYING;
@@ -2839,9 +3080,6 @@ void UI_Update(
             }
         }
 
-        /*
-            Escape returns to the main menu.
-        */
         if (IsKeyPressed(KEY_ESCAPE))
         {
             ui->rematchRequested = false;
@@ -2852,6 +3090,7 @@ void UI_Update(
 
         break;
     }
+
 
     default:
     {
@@ -2876,7 +3115,8 @@ bool UI_ShouldClose(
         return true;
     }
 
-    return WindowShouldClose() ||
+    return
+        WindowShouldClose() ||
         ui->shouldExit;
 }
 
@@ -2953,7 +3193,8 @@ void UI_Draw(
 
 
 /*
-    Releases all resources and closes the window.
+    Releases all resources
+    and closes the window.
 */
 void UI_Close(
     PCUI* ui
