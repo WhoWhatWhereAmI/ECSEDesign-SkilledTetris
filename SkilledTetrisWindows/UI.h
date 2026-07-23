@@ -63,6 +63,22 @@ typedef enum GameOverOption
     GAME_OVER_OPTION_COUNT
 
 } GameOverOption;
+/*
+    Skills activation message
+*/
+typedef enum UISkillMessageType
+{
+    UI_SKILL_MESSAGE_NONE = 0,
+
+    UI_SKILL_MESSAGE_CHAOS_NEXT,
+    UI_SKILL_MESSAGE_HIDDEN_NEXT,
+    UI_SKILL_MESSAGE_RANDOM_SPEED,
+    UI_SKILL_MESSAGE_GARBAGE_LINE,
+    UI_SKILL_MESSAGE_BLIND_BOARD,
+
+    UI_SKILL_MESSAGE_COUNT
+
+} UISkillMessageType;
 
 
 /*
@@ -99,6 +115,11 @@ typedef struct PCUI
     int winnerIndex;
     int selectedGameOverOption;
     bool rematchRequested;
+
+	UISkillMessageType activeSkillMessage;
+    bool skillMessageVisible;
+    float skillMessageTimeRemaining;
+    float skillMessageDuration;
 
     Texture2D blockTextures[BLOCK_TEXTURE_COUNT];
     bool blockTexturesLoaded[BLOCK_TEXTURE_COUNT];

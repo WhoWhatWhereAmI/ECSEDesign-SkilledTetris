@@ -86,7 +86,134 @@ static void UI_DrawCentredText(
     );
 }
 
+/*
+    Returns the main title for one skill.
+*/
+static const char* UI_GetSkillMessageTitle(
+    UISkillMessageType skillType
+)
+{
+    switch (skillType)
+    {
+    case UI_SKILL_MESSAGE_CHAOS_NEXT:
+    {
+        return "CHAOS NEXT";
+    }
 
+    case UI_SKILL_MESSAGE_HIDDEN_NEXT:
+    {
+        return "HIDDEN NEXT";
+    }
+
+    case UI_SKILL_MESSAGE_RANDOM_SPEED:
+    {
+        return "RANDOM SPEED";
+    }
+
+    case UI_SKILL_MESSAGE_GARBAGE_LINE:
+    {
+        return "GARBAGE LINE";
+    }
+
+    case UI_SKILL_MESSAGE_BLIND_BOARD:
+    {
+        return "BLIND BOARD";
+    }
+
+    case UI_SKILL_MESSAGE_NONE:
+    default:
+    {
+        return "";
+    }
+    }
+}
+
+
+/*
+    Returns the description displayed below
+    the skill title.
+*/
+static const char* UI_GetSkillMessageDescription(
+    UISkillMessageType skillType
+)
+{
+    switch (skillType)
+    {
+    case UI_SKILL_MESSAGE_CHAOS_NEXT:
+    {
+        return "NEXT PIECE RANDOMISED!";
+    }
+
+    case UI_SKILL_MESSAGE_HIDDEN_NEXT:
+    {
+        return "NEXT PREVIEWS HIDDEN!";
+    }
+
+    case UI_SKILL_MESSAGE_RANDOM_SPEED:
+    {
+        return "FALLING SPEEDS CHANGED!";
+    }
+
+    case UI_SKILL_MESSAGE_GARBAGE_LINE:
+    {
+        return "GARBAGE ROW ADDED TO BOTH BOARDS!";
+    }
+
+    case UI_SKILL_MESSAGE_BLIND_BOARD:
+    {
+        return "FIXED BLOCKS WILL BE HIDDEN!";
+    }
+
+    case UI_SKILL_MESSAGE_NONE:
+    default:
+    {
+        return "";
+    }
+    }
+}
+
+
+/*
+    Returns the accent colour for one skill.
+*/
+static Color UI_GetSkillMessageColour(
+    UISkillMessageType skillType
+)
+{
+    switch (skillType)
+    {
+    case UI_SKILL_MESSAGE_CHAOS_NEXT:
+    {
+        return Color{ 210, 133, 255, 255 };
+    }
+
+    case UI_SKILL_MESSAGE_HIDDEN_NEXT:
+    {
+        return Color{ 154, 177, 255, 255 };
+    }
+
+    case UI_SKILL_MESSAGE_RANDOM_SPEED:
+    {
+        return Color{ 104, 231, 255, 255 };
+    }
+
+    case UI_SKILL_MESSAGE_GARBAGE_LINE:
+    {
+        return Color{ 255, 187, 94, 255 };
+    }
+
+    case UI_SKILL_MESSAGE_BLIND_BOARD:
+    {
+        return Color{ 255, 105, 147, 255 };
+    }
+
+    case UI_SKILL_MESSAGE_NONE:
+    default:
+    {
+        return RAYWHITE;
+    }
+    }
+}
 /*
     Draws the common background.
 */
@@ -791,7 +918,214 @@ static void UI_DrawMenuButton(
     }
 }
 
+/*
+    Draws the currently active skill message.
+*/
+static void UI_DrawSkillMessage(
+    const PCUI* ui
+)
+{
+    const int boxWidth = 520;
+    const int boxHeight = 138;
 
+    const int progressMargin = 16;
+    const int progressHeight = 7;
+
+    int boxX;
+    int boxY;
+
+    int progressWidth;
+
+    float timeRatio;
+
+    const char* title;
+    const char* description;
+
+    Color accentColour;
+    Color accentBackground;
+
+    if (ui == NULL)
+    {
+        return;
+    }
+
+    if (!ui->skillMessageVisible)
+    {
+        return;
+    }
+
+    if (ui->activeSkillMessage ==
+        UI_SKILL_MESSAGE_NONE)
+    {
+        return;
+    }
+
+    title =
+        UI_GetSkillMessageTitle(
+            ui->activeSkillMessage
+        );
+
+    description =
+        UI_GetSkillMessageDescription(
+            ui->activeSkillMessage
+        );
+
+    accentColour =
+        UI_GetSkillMessageColour(
+            ui->activeSkillMessage
+        );
+
+    accentBackground = Color{
+        accentColour.r,
+        accentColour.g,
+        accentColour.b,
+        48
+    };
+
+    boxX =
+        (ui->screenWidth - boxWidth) / 2;
+
+    boxY = 292;
+
+    /*
+        Calculate the remaining time ratio
+        for the progress bar.
+    */
+    if (ui->skillMessageDuration > 0.0f)
+    {
+        timeRatio =
+            ui->skillMessageTimeRemaining /
+            ui->skillMessageDuration;
+    }
+    else
+    {
+        timeRatio = 0.0f;
+    }
+
+    if (timeRatio < 0.0f)
+    {
+        timeRatio = 0.0f;
+    }
+
+    if (timeRatio > 1.0f)
+    {
+        timeRatio = 1.0f;
+    }
+
+    progressWidth =
+        (int)(
+            (boxWidth -
+                progressMargin * 2) *
+            timeRatio
+            );
+
+    /*
+        Popup shadow.
+    */
+    DrawRectangle(
+        boxX + 9,
+        boxY + 9,
+        boxWidth,
+        boxHeight,
+        Color{ 24, 11, 34, 145 }
+    );
+
+    /*
+        Popup background.
+    */
+    DrawRectangle(
+        boxX,
+        boxY,
+        boxWidth,
+        boxHeight,
+        Color{ 38, 25, 51, 248 }
+    );
+
+    /*
+        Coloured inner background.
+    */
+    DrawRectangle(
+        boxX + 5,
+        boxY + 5,
+        boxWidth - 10,
+        boxHeight - 10,
+        accentBackground
+    );
+
+    /*
+        Popup border.
+    */
+    DrawRectangleLinesEx(
+        Rectangle{
+            (float)boxX,
+            (float)boxY,
+            (float)boxWidth,
+            (float)boxHeight
+        },
+        4.0f,
+        accentColour
+    );
+
+    /*
+        Small heading.
+    */
+    UI_DrawCentredText(
+        "SKILL ACTIVATED",
+        ui->screenWidth / 2,
+        boxY + 17,
+        16,
+        Color{ 235, 218, 239, 255 }
+    );
+
+    /*
+        Skill name.
+    */
+    UI_DrawCentredText(
+        title,
+        ui->screenWidth / 2,
+        boxY + 42,
+        31,
+        RAYWHITE
+    );
+
+    /*
+        Skill description.
+    */
+    UI_DrawCentredText(
+        description,
+        ui->screenWidth / 2,
+        boxY + 84,
+        18,
+        Color{ 245, 226, 238, 255 }
+    );
+
+    /*
+        Progress bar background.
+    */
+    DrawRectangle(
+        boxX + progressMargin,
+        boxY + boxHeight -
+        progressHeight -
+        12,
+        boxWidth -
+        progressMargin * 2,
+        progressHeight,
+        Color{ 21, 15, 29, 190 }
+    );
+
+    /*
+        Progress bar remaining time.
+    */
+    DrawRectangle(
+        boxX + progressMargin,
+        boxY + boxHeight -
+        progressHeight -
+        12,
+        progressWidth,
+        progressHeight,
+        accentColour
+    );
+}
 /*
     Draws the main menu.
 */
@@ -1677,6 +2011,7 @@ static void UI_DrawPlayingPage(
         18,
         Color{ 255, 226, 240, 255 }
     );
+	UI_DrawSkillMessage(ui);
 }
 
 
@@ -1957,6 +2292,15 @@ bool UI_Init(
         GAME_OVER_REMATCH;
 
     ui->rematchRequested = false;
+    // initialise the skill message system
+    ui->activeSkillMessage =
+        UI_SKILL_MESSAGE_NONE;
+
+    ui->skillMessageVisible = false;
+
+    ui->skillMessageDuration = 2.6f;
+
+    ui->skillMessageTimeRemaining = 0.0f;
 
     UI_ResetPlayerSetup(ui);
 
@@ -2057,6 +2401,67 @@ void UI_ShowGameOver(
 
     ui->currentPage =
         UI_PAGE_GAME_OVER;
+}
+
+/*
+    Displays an activation message for one skill.
+*/
+void UI_ShowSkillMessage(
+    PCUI* ui,
+    UISkillMessageType skillType
+)
+{
+    if (ui == NULL)
+    {
+        return;
+    }
+
+    if (skillType <= UI_SKILL_MESSAGE_NONE ||
+        skillType >= UI_SKILL_MESSAGE_COUNT)
+    {
+        return;
+    }
+
+    ui->activeSkillMessage = skillType;
+
+    ui->skillMessageVisible = true;
+
+    ui->skillMessageTimeRemaining =
+        ui->skillMessageDuration;
+}
+
+/*
+    Updates the skill message display timer.
+
+    The timer is only updated while the
+    Playing page is active.
+*/
+static void UI_UpdateSkillMessage(
+    PCUI* ui
+)
+{
+    if (ui == NULL)
+    {
+        return;
+    }
+
+    if (!ui->skillMessageVisible)
+    {
+        return;
+    }
+
+    ui->skillMessageTimeRemaining -=
+        GetFrameTime();
+
+    if (ui->skillMessageTimeRemaining <= 0.0f)
+    {
+        ui->skillMessageTimeRemaining = 0.0f;
+
+        ui->skillMessageVisible = false;
+
+        ui->activeSkillMessage =
+            UI_SKILL_MESSAGE_NONE;
+    }
 }
 /*
     Updates keyboard input and page transitions.
@@ -2282,6 +2687,56 @@ void UI_Update(
 
     case UI_PAGE_PLAYING:
     {
+        /*
+        Update the active skill message timer.
+        */
+        UI_UpdateSkillMessage(ui);
+        /*
+    Temporary skill message test keys.
+
+    These can be removed after SkillManager
+    is connected to the UI.
+*/
+        if (IsKeyPressed(KEY_F1))
+        {
+            UI_ShowSkillMessage(
+                ui,
+                UI_SKILL_MESSAGE_CHAOS_NEXT
+            );
+        }
+
+        if (IsKeyPressed(KEY_F2))
+        {
+            UI_ShowSkillMessage(
+                ui,
+                UI_SKILL_MESSAGE_HIDDEN_NEXT
+            );
+        }
+
+        if (IsKeyPressed(KEY_F3))
+        {
+            UI_ShowSkillMessage(
+                ui,
+                UI_SKILL_MESSAGE_RANDOM_SPEED
+            );
+        }
+
+        if (IsKeyPressed(KEY_F4))
+        {
+            UI_ShowSkillMessage(
+                ui,
+                UI_SKILL_MESSAGE_GARBAGE_LINE
+            );
+        }
+
+        if (IsKeyPressed(KEY_F5))
+        {
+            UI_ShowSkillMessage(
+                ui,
+                UI_SKILL_MESSAGE_BLIND_BOARD
+            );
+        }
+
         if (IsKeyPressed(KEY_ESCAPE))
         {
             ui->currentPage =
