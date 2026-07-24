@@ -10,78 +10,88 @@
 class Game
 {
 private:
-
     Board board;
     PieceBag bag;
     SkillManager skillManager;
 
     Piece currentPiece;
-    Piece nextPiece;
+    Piece previewPieces[3];
     bool hasCurrentPiece;
 
     bool gameOver;
-    bool hideNextPiece;
-    unsigned long hideNextPieceEndTime;
-
+    int score;
+    int totalLines;
     unsigned long lastFallTime;
     unsigned long fallDelay;
 
+    bool showThreeNextPieces;
+    bool extraRowDeletePending;
+    bool selectingExtraRow;
+    int extraRowAbove;
+    int extraRowBelow;
+
+    bool doubleNextClearScore;
+    bool fasterUntilClear;
+    unsigned long speedBeforeSkill3;
+
+    bool slowCurrentPiece;
+    unsigned long speedBeforeSkill4;
+
+    bool reviveAvailable;
+    int lastActivatedSkill;
+
     void spawnPiece();
+    void finishPieceLock();
+    void addLineClearScore(int clearedLines);
+    unsigned long fasterDelay(unsigned long delay) const;
+    unsigned long slowerDelay(unsigned long delay) const;
 
 public:
-
-    // Constructor
     Game();
-
-
-    // Main game update
     bool update();
-
-
-    // Handle player input
     void handleInput(InputAction action);
-
     bool updateInput(Input& input);
-
     void activateSkill(int skillNumber);
 
-    // Player controls
     void moveLeft();
     void moveRight();
     void playerMoveDown();
     void rotate();
     void hardDrop();
 
-	// Skill effect
-    void addGarbageLine();
+    void enableThreePiecePreview();
+    void armExtraRowDelete();
+    void enableFastDoubleScore();
+    void slowCurrentUntilLanding();
+    void replaceNextPiece();
+    void makeCurrentPieceSingle();
+    void enableRevive();
 
-    bool hideBoard;
-    bool hideBoardCountdown;
-    unsigned long hideBoardStartTime;
-    int piecesUntilVisible;
+    bool chooseExtraRowLeft();
+    bool chooseExtraRowRight();
+    bool isChoosingExtraRow() const;
+    int getExtraRowAbove() const;
+    int getExtraRowBelow() const;
 
-    void hideBoardForThreePieces();
-
-    bool isBoardHidden() const;
-    bool isBoardCountdown() const;
-    int getCountdownNumber() const;
-
-    void pieceLocked();
-
-    // Rendering access
     Board& getBoard();
     Piece& getCurrentPiece();
     Piece& getNextPiece();
+    const Piece& getPreviewPiece(int index) const;
+    int getPreviewCount() const;
     void setNextPiece(const Piece& piece);
-    void setHideNextPiece(bool hide);
-    void hideNextPieceFor(unsigned long milliseconds);
-    bool isNextPieceHidden() const;
 
     bool isGameOver() const;
+    int getScore() const;
+    int getTotalLines() const;
+    int getLastActivatedSkill() const;
+    bool hasRevive() const;
+    bool hasDoubleScorePending() const;
+    bool hasSlowPieceActive() const;
+    bool isNextPieceHidden() const;
+    bool isBoardHidden() const;
 
-	// Fall delay accessors
     void setFallDelay(unsigned long delay);
     unsigned long getFallDelay() const;
 };
 
-#endif // GAME_H
+#endif

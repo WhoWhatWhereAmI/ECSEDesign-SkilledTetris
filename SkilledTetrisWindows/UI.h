@@ -2,6 +2,7 @@
 #define UI_H
 
 #include <raylib.h>
+#include "Game.h"
 
 #define UI_PLAYER_COUNT 2
 #define UI_PLAYER_NAME_MAX_LENGTH 12
@@ -152,7 +153,11 @@ bool UI_ShouldClose(const PCUI* ui);
 /*
     Draws one complete UI frame.
 */
-void UI_Draw(const PCUI* ui);
+void UI_Draw(
+    const PCUI* ui,
+    Game* player1,
+    Game* player2
+);
 
 /*
     Opens the game-over page and records

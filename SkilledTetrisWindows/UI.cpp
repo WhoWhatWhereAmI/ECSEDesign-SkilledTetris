@@ -1751,6 +1751,209 @@ static void UI_DrawPlayerSetupPage(
 }
 
 
+static void UI_DrawEmptyBoard(
+    int x,
+    int y,
+    int cellSize
+);
+
+
+/*
+    Maps a Tetris shape to its matching block texture.
+*/
+static int UI_GetBlockTextureForShape(
+    ShapeType shape
+)
+{
+    switch (shape)
+    {
+    case ShapeType::I: return BLOCK_CYAN;
+    case ShapeType::O: return BLOCK_YELLOW;
+    case ShapeType::T: return BLOCK_PURPLE;
+    case ShapeType::S: return BLOCK_GREEN;
+    case ShapeType::Z: return BLOCK_RED;
+    case ShapeType::J: return BLOCK_BLUE;
+    case ShapeType::L: return BLOCK_PINK;
+    }
+
+    return BLOCK_BLUE;
+}
+
+
+/*
+    Converts the stored board value back to a block texture.
+    Board values are ShapeType + 1, while zero means empty.
+*/
+static int UI_GetBlockTextureForBoardValue(
+    int value
+)
+{
+    if (value <= 0)
+    {
+        return BLOCK_BLUE;
+    }
+
+    return UI_GetBlockTextureForShape(
+        static_cast<ShapeType>(value - 1)
+    );
+}
+
+
+/*
+    Draws one complete game board, including locked blocks
+    and the currently falling piece.
+*/
+static void UI_DrawGameBoard(
+    const PCUI* ui,
+    Game* game,
+    int x,
+    int y,
+    int cellSize
+)
+{
+    if (ui == NULL || game == NULL)
+    {
+        return;
+    }
+
+    UI_DrawEmptyBoard(x, y, cellSize);
+
+    if (game->isBoardHidden())
+    {
+        DrawRectangle(
+            x + 4,
+            y + 4,
+            BOARD_WIDTH * cellSize - 8,
+            BOARD_HEIGHT * cellSize - 8,
+            Color{ 18, 10, 27, 245 }
+        );
+
+        UI_DrawCentredText(
+            "BOARD HIDDEN",
+            x + BOARD_WIDTH * cellSize / 2,
+            y + BOARD_HEIGHT * cellSize / 2 - 12,
+            22,
+            RAYWHITE
+        );
+
+        return;
+    }
+
+    const int (&grid)[BOARD_HEIGHT][BOARD_WIDTH] =
+        game->getBoard().getGrid();
+
+    for (int row = 0; row < BOARD_HEIGHT; row++)
+    {
+        for (int column = 0; column < BOARD_WIDTH; column++)
+        {
+            const int value = grid[row][column];
+
+            if (value == 0)
+            {
+                continue;
+            }
+
+            UI_DrawBlockTexture(
+                ui,
+                UI_GetBlockTextureForBoardValue(value),
+                x + column * cellSize,
+                y + row * cellSize,
+                cellSize
+            );
+        }
+    }
+
+    const Piece& piece = game->getCurrentPiece();
+    const int (*shape)[PIECE_SIZE] =
+        Shape::getRotation(piece.getShape(), piece.getRotation());
+
+    const int textureIndex =
+        UI_GetBlockTextureForShape(piece.getShape());
+
+    for (int localRow = 0; localRow < PIECE_SIZE; localRow++)
+    {
+        for (int localColumn = 0;
+            localColumn < PIECE_SIZE;
+            localColumn++)
+        {
+            if (shape[localRow][localColumn] == 0)
+            {
+                continue;
+            }
+
+            const int boardRow = piece.getRow() + localRow;
+            const int boardColumn = piece.getCol() + localColumn;
+
+            if (boardRow < 0 || boardRow >= BOARD_HEIGHT ||
+                boardColumn < 0 || boardColumn >= BOARD_WIDTH)
+            {
+                continue;
+            }
+
+            UI_DrawBlockTexture(
+                ui,
+                textureIndex,
+                x + boardColumn * cellSize,
+                y + boardRow * cellSize,
+                cellSize
+            );
+        }
+    }
+}
+
+
+/*
+    Draws the next piece inside a next-piece panel.
+*/
+static void UI_DrawNextPiece(
+    const PCUI* ui,
+    Game* game,
+    int panelX,
+    int panelY
+)
+{
+    if (ui == NULL || game == NULL || game->isNextPieceHidden())
+    {
+        return;
+    }
+
+    const int previewCount = game->getPreviewCount();
+    const int cellSize = previewCount == 1 ? 24 : 12;
+    const int slotHeight = previewCount == 1 ? 58 : 30;
+    const int firstSlotY = previewCount == 1 ? panelY + 76 : panelY + 58;
+
+    for (int previewIndex = 0; previewIndex < previewCount; previewIndex++)
+    {
+        const Piece& piece = game->getPreviewPiece(previewIndex);
+        const int (*shape)[PIECE_SIZE] = Shape::getRotation(piece.getShape(), 0);
+        int rows = 0;
+        int columns = 0;
+        Shape::getDimensions(piece.getShape(), 0, rows, columns);
+
+        const int pieceWidth = columns * cellSize;
+        const int pieceHeight = rows * cellSize;
+        const int startX = panelX + (150 - pieceWidth) / 2;
+        const int startY = firstSlotY + previewIndex * slotHeight + (slotHeight - pieceHeight) / 2;
+        const int textureIndex = UI_GetBlockTextureForShape(piece.getShape());
+
+        for (int row = 0; row < PIECE_SIZE; row++)
+        {
+            for (int column = 0; column < PIECE_SIZE; column++)
+            {
+                if (shape[row][column] == 0) continue;
+                UI_DrawBlockTexture(
+                    ui,
+                    textureIndex,
+                    startX + column * cellSize,
+                    startY + row * cellSize,
+                    cellSize
+                );
+            }
+        }
+    }
+}
+
+
 /*
     Draws an empty 10 x 20 Tetris board.
 */
@@ -1900,7 +2103,9 @@ static void UI_DrawNextPanel(
     until real game data is connected.
 */
 static void UI_DrawPlayingPage(
-    const PCUI* ui
+    const PCUI* ui,
+    Game* player1,
+    Game* player2
 )
 {
     const int cellSize = 28;
@@ -2024,13 +2229,17 @@ static void UI_DrawPlayingPage(
     /*
         Player boards.
     */
-    UI_DrawEmptyBoard(
+    UI_DrawGameBoard(
+        ui,
+        player1,
         leftBoardX,
         boardY,
         cellSize
     );
 
-    UI_DrawEmptyBoard(
+    UI_DrawGameBoard(
+        ui,
+        player2,
         rightBoardX,
         boardY,
         cellSize
@@ -2045,10 +2254,24 @@ static void UI_DrawPlayingPage(
         "PLAYER 1"
     );
 
+    UI_DrawNextPiece(
+        ui,
+        player1,
+        390,
+        125
+    );
+
     UI_DrawNextPanel(
         740,
         125,
         "PLAYER 2"
+    );
+
+    UI_DrawNextPiece(
+        ui,
+        player2,
+        740,
+        125
     );
 
     /*
@@ -2081,13 +2304,18 @@ static void UI_DrawPlayingPage(
         RAYWHITE
     );
 
-    UI_DrawCentredText(
-        "CARD SKILL POP-UPS WILL APPEAR HERE",
-        ui->screenWidth / 2,
-        383,
-        17,
-        Color{ 241, 211, 236, 255 }
-    );
+    if (player1->isChoosingExtraRow())
+    {
+        UI_DrawCentredText("PLAYER 1: LEFT=ABOVE  RIGHT=BELOW", ui->screenWidth / 2, 383, 17, Color{ 255, 238, 162, 255 });
+    }
+    else if (player2->isChoosingExtraRow())
+    {
+        UI_DrawCentredText("PLAYER 2: LEFT=ABOVE  RIGHT=BELOW", ui->screenWidth / 2, 383, 17, Color{ 255, 238, 162, 255 });
+    }
+    else
+    {
+        UI_DrawCentredText("F1-F8: TEST PLAYER 1 SKILLS", ui->screenWidth / 2, 383, 17, Color{ 241, 211, 236, 255 });
+    }
 
     /*
         Active-skill status panel.
@@ -2151,7 +2379,9 @@ static void UI_DrawPlayingPage(
     Draws the complete pause page.
 */
 static void UI_DrawPausedPage(
-    const PCUI* ui
+    const PCUI* ui,
+    Game* player1,
+    Game* player2
 )
 {
     const int panelX = 365;
@@ -2168,7 +2398,11 @@ static void UI_DrawPausedPage(
         Draw the Playing page behind
         the pause overlay.
     */
-    UI_DrawPlayingPage(ui);
+    UI_DrawPlayingPage(
+        ui,
+        player1,
+        player2
+    );
 
     /*
         Dark overlay.
@@ -3125,7 +3359,9 @@ bool UI_ShouldClose(
     Draws the current page.
 */
 void UI_Draw(
-    const PCUI* ui
+    const PCUI* ui,
+    Game* player1,
+    Game* player2
 )
 {
     if (ui == NULL)
@@ -3153,14 +3389,14 @@ void UI_Draw(
 
     case UI_PAGE_PLAYING:
     {
-        UI_DrawPlayingPage(ui);
+        UI_DrawPlayingPage(ui, player1, player2);
 
         break;
     }
 
     case UI_PAGE_PAUSED:
     {
-        UI_DrawPausedPage(ui);
+        UI_DrawPausedPage(ui, player1, player2);
 
         break;
     }

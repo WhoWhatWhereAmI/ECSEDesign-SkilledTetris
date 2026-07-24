@@ -1,404 +1,310 @@
 #include "Game.h"
 #include "Time.h"
+#include <algorithm>
+#include <cstdlib>
 
-// Constructor
 Game::Game()
-    : board(),
-    bag(),
-    currentPiece(ShapeType::I),
-    nextPiece(ShapeType::I),
-    hasCurrentPiece(false),
-    gameOver(false),
-    hideNextPiece(false),
-    hideNextPieceEndTime(0),
-    lastFallTime(0),
-    hideBoard(false),
-    hideBoardCountdown(false),
-    hideBoardStartTime(0),
-    piecesUntilVisible(0),
-    fallDelay(FALL_DELAY)
+    : board(), bag(), currentPiece(ShapeType::I),
+      previewPieces{Piece(ShapeType::I), Piece(ShapeType::I), Piece(ShapeType::I)},
+      hasCurrentPiece(false), gameOver(false), score(0), totalLines(0),
+      lastFallTime(0), fallDelay(FALL_DELAY), showThreeNextPieces(false),
+      extraRowDeletePending(false), selectingExtraRow(false),
+      extraRowAbove(-1), extraRowBelow(-1), doubleNextClearScore(false),
+      fasterUntilClear(false), speedBeforeSkill3(FALL_DELAY),
+      slowCurrentPiece(false), speedBeforeSkill4(FALL_DELAY),
+      reviveAvailable(false), lastActivatedSkill(0)
 {
 }
 
+unsigned long Game::fasterDelay(unsigned long delay) const
+{
+    return std::max<unsigned long>(100, delay * 3 / 4);
+}
 
-// Spawn a new piece
+unsigned long Game::slowerDelay(unsigned long delay) const
+{
+    return std::min<unsigned long>(5000, delay * 2);
+}
+
 void Game::spawnPiece()
 {
     if (!hasCurrentPiece)
     {
-        /*
-            First piece of the game.
-            Fill both current and next.
-        */
-
         currentPiece = bag.nextPiece();
-        nextPiece = bag.nextPiece();
-
+        previewPieces[0] = bag.nextPiece();
+        previewPieces[1] = bag.nextPiece();
+        previewPieces[2] = bag.nextPiece();
         hasCurrentPiece = true;
     }
     else
     {
-        /*
-            Next becomes current.
-            Draw another next piece.
-        */
-
-        currentPiece = nextPiece;
-        nextPiece = bag.nextPiece();
+        currentPiece = previewPieces[0];
+        previewPieces[0] = previewPieces[1];
+        previewPieces[1] = previewPieces[2];
+        previewPieces[2] = bag.nextPiece();
     }
 
     currentPiece.setRow(0);
-    currentPiece.setCol(3);
+    currentPiece.setCol(currentPiece.getShape() == ShapeType::Single ? 4 : 3);
     currentPiece.setRotation(0);
 
     if (!board.canMove(currentPiece, 0, 0))
     {
-        gameOver = true;
+        if (reviveAvailable)
+        {
+            reviveAvailable = false;
+            board.clearTopRows(5);
+            if (!board.canMove(currentPiece, 0, 0))
+            {
+                currentPiece.setCol(4);
+            }
+        }
+
+        if (!board.canMove(currentPiece, 0, 0))
+        {
+            gameOver = true;
+        }
     }
 }
 
-
-// Main game update
-bool Game::update()
+void Game::finishPieceLock()
 {
-    if (gameOver)
-        return false;
+    board.placePiece(currentPiece);
 
-    if (hideBoardCountdown)
+    if (slowCurrentPiece)
     {
-        if (millis() - hideBoardStartTime >= 3000)
+        fallDelay = speedBeforeSkill4;
+        slowCurrentPiece = false;
+    }
+
+    int topCleared = -1;
+    int bottomCleared = -1;
+    const int clearedLines = board.clearLines(&topCleared, &bottomCleared);
+
+    if (clearedLines > 0)
+    {
+        totalLines += clearedLines;
+        addLineClearScore(clearedLines);
+
+        if (extraRowDeletePending)
         {
-            hideBoardCountdown = false;
-            hideBoard = true;
+            extraRowDeletePending = false;
+            selectingExtraRow = true;
+            extraRowAbove = std::max(0, topCleared - clearedLines);
+            extraRowBelow = std::min(BOARD_HEIGHT - 1, bottomCleared);
+        }
+
+        if (fasterUntilClear)
+        {
+            fallDelay = speedBeforeSkill3;
+            fasterUntilClear = false;
         }
     }
 
-    if (hideNextPiece &&
-        millis() >= hideNextPieceEndTime)
-    {
-        hideNextPiece = false;
-    }
+    spawnPiece();
+}
+
+bool Game::update()
+{
+    if (gameOver || selectingExtraRow) return false;
 
     bool changed = false;
-
-
-    // First spawn
     if (!hasCurrentPiece)
     {
         spawnPiece();
-
         changed = true;
     }
 
-
-    unsigned long now = millis();
-
-
-    // Automatic falling
+    const unsigned long now = millis();
     if (now - lastFallTime >= fallDelay)
     {
-
         if (board.canMove(currentPiece, 0, 1))
-        {
             currentPiece.moveDown();
-        }
         else
-        {
-            board.placePiece(currentPiece);
-
-            pieceLocked();
-
-            board.clearLines();
-
-            spawnPiece();
-        }
-
+            finishPieceLock();
 
         lastFallTime = now;
-
         changed = true;
     }
-
-
     return changed;
 }
 
-// Set and get fall delay
-void Game::setFallDelay(unsigned long delay)
+void Game::addLineClearScore(int clearedLines)
 {
-    fallDelay = delay;
+    int gained = 0;
+    switch (clearedLines)
+    {
+    case 1: gained = 100; break;
+    case 2: gained = 300; break;
+    case 3: gained = 500; break;
+    case 4: gained = 800; break;
+    default: break;
+    }
+
+    if (doubleNextClearScore && gained > 0)
+    {
+        gained *= 2;
+        doubleNextClearScore = false;
+    }
+    score += gained;
 }
 
-unsigned long Game::getFallDelay() const
-{
-    return fallDelay;
-}
-
-// Converts input from keyboard/buttons into game actions
 void Game::handleInput(InputAction action)
 {
-    if (gameOver || !hasCurrentPiece)
+    if (gameOver || !hasCurrentPiece) return;
+    if (selectingExtraRow)
+    {
+        if (action == InputAction::Left) chooseExtraRowLeft();
+        else if (action == InputAction::Right) chooseExtraRowRight();
         return;
-
+    }
 
     switch (action)
     {
-
-    case InputAction::Left:
-        moveLeft();
-        break;
-
-
-    case InputAction::Right:
-        moveRight();
-        break;
-
-
-    case InputAction::Down:
-        playerMoveDown();
-        break;
-
-
-    case InputAction::Rotate:
-        rotate();
-        break;
-
-
-    case InputAction::Drop:
-        hardDrop();
-        break;
-
-
-    default:
-        break;
+    case InputAction::Left: moveLeft(); break;
+    case InputAction::Right: moveRight(); break;
+    case InputAction::Down: playerMoveDown(); break;
+    case InputAction::Rotate: rotate(); break;
+    case InputAction::Drop: hardDrop(); break;
+    default: break;
     }
 }
 
 bool Game::updateInput(Input& input)
 {
-    if (gameOver || !hasCurrentPiece)
-    {
-        return false;
-    }
+    if (gameOver || !hasCurrentPiece) return false;
     bool changed = false;
-
-    if (input.isLeftPressed())
+    if (input.isLeftPressed()) { handleInput(InputAction::Left); changed = true; }
+    if (input.isRightPressed()) { handleInput(InputAction::Right); changed = true; }
+    if (!selectingExtraRow)
     {
-        moveLeft();
-        changed = true;
-    }
-
-    if (input.isRightPressed())
-    {
-        moveRight();
-        changed = true;
-    }
-
-    if (input.isDownPressed())
-    {
-        playerMoveDown();
-        changed = true;
-    }
-
-    if (input.rotateJustPressed())
-    {
-        rotate();
-        changed = true;
-    }
-
-    if (input.dropJustPressed())
-    {
-        hardDrop();
-        changed = true;
+        if (input.isDownPressed()) { playerMoveDown(); changed = true; }
+        if (input.rotateJustPressed()) { rotate(); changed = true; }
+        if (input.dropJustPressed()) { hardDrop(); changed = true; }
     }
     return changed;
 }
 
-// Move left
 void Game::moveLeft()
 {
-    if (board.canMove(currentPiece, -1, 0))
-    {
-        currentPiece.moveLeft();
-    }
+    if (selectingExtraRow) { chooseExtraRowLeft(); return; }
+    if (board.canMove(currentPiece, -1, 0)) currentPiece.moveLeft();
 }
-
-
-// Move right
 void Game::moveRight()
 {
-    if (board.canMove(currentPiece, 1, 0))
-    {
-        currentPiece.moveRight();
-    }
+    if (selectingExtraRow) { chooseExtraRowRight(); return; }
+    if (board.canMove(currentPiece, 1, 0)) currentPiece.moveRight();
 }
-
-
-// Soft drop
 void Game::playerMoveDown()
 {
-    if (board.canMove(currentPiece, 0, 1))
-    {
-        currentPiece.moveDown();
-    }
+    if (!selectingExtraRow && board.canMove(currentPiece, 0, 1)) currentPiece.moveDown();
 }
-
-
-// Rotate
 void Game::rotate()
 {
+    if (selectingExtraRow || currentPiece.getShape() == ShapeType::Single) return;
     currentPiece.rotate();
-
-
-    if (!board.canMove(currentPiece, 0, 0))
-    {
-        currentPiece.undoRotate();
-    }
+    if (!board.canMove(currentPiece, 0, 0)) currentPiece.undoRotate();
 }
-
-
-// Hard drop
 void Game::hardDrop()
 {
-    while (board.canMove(currentPiece, 0, 1))
-    {
-        currentPiece.moveDown();
-    }
-
-
-    board.placePiece(currentPiece);
-
-    pieceLocked();
-
-    board.clearLines();
-
-    spawnPiece();
+    if (gameOver || selectingExtraRow || !hasCurrentPiece) return;
+    while (board.canMove(currentPiece, 0, 1)) currentPiece.moveDown();
+    finishPieceLock();
 }
 
-
-
-// Get board
-Board& Game::getBoard()
-{
-    return board;
-}
-
-
-// Get current piece
-Piece& Game::getCurrentPiece()
-{
-    return currentPiece;
-}
-
-// Get next piece
-Piece& Game::getNextPiece()
-{
-    return nextPiece;
-}
-
-// Set next piece
-void Game::setNextPiece(const Piece& piece)
-{
-    nextPiece = piece;
-}
-
-// Hide next piece or not
-void Game::setHideNextPiece(bool hide)
-{
-    hideNextPiece = hide;
-}
-
-// Hide next piece for ... (milliseconds)
-void Game::hideNextPieceFor(unsigned long milliseconds)
-{
-    hideNextPiece = true;
-    unsigned long now = millis();
-
-    if (hideNextPiece && hideNextPieceEndTime > now)
-    {
-        hideNextPieceEndTime += milliseconds;
-    }
-    else
-    {
-        hideNextPiece = true;
-        hideNextPieceEndTime = now + milliseconds;
-    }
-}
-
-// Hide board for 3 pieces
-void Game::hideBoardForThreePieces()
-{
-    hideBoardCountdown = true;
-    hideBoard = false;
-
-    hideBoardStartTime = millis();
-
-    piecesUntilVisible = 3;
-}
-
-// Countdown state check
-bool Game::isBoardCountdown() const
-{
-    return hideBoardCountdown;
-}
-
-// Check is board hidden
-bool Game::isBoardHidden() const
-{
-    return hideBoard;
-}
-
-// Get countdown number
-int Game::getCountdownNumber() const
-{
-    unsigned long elapsed = millis() - hideBoardStartTime;
-
-    if (elapsed < 1000)
-        return 3;
-
-    if (elapsed < 2000)
-        return 2;
-
-    if (elapsed < 3000)
-        return 1;
-
-    return 0;
-}
-
-// Called when a piece is locked in place
-void Game::pieceLocked()
-{
-    if (!hideBoard)
-        return;
-
-    piecesUntilVisible--;
-
-    if (piecesUntilVisible <= 0)
-    {
-        hideBoard = false;
-    }
-}
-
-// Check if next piece is hidden
-bool Game::isNextPieceHidden() const
-{
-    return hideNextPiece;
-}
-
-// Game over check
-bool Game::isGameOver() const
-{
-    return gameOver;
-}
-
-// Activate skill
 void Game::activateSkill(int skillNumber)
 {
+    if (skillNumber == 8) skillNumber = 1 + (std::rand() % 7);
+    lastActivatedSkill = skillNumber;
     skillManager.activateSkill(*this, skillNumber);
 }
 
-// Skill to add garbage line
-void Game::addGarbageLine()
+void Game::enableThreePiecePreview() { showThreeNextPieces = true; }
+void Game::armExtraRowDelete() { extraRowDeletePending = true; }
+void Game::enableFastDoubleScore()
 {
-    board.addGarbageLine();
+    if (!fasterUntilClear)
+    {
+        speedBeforeSkill3 = fallDelay;
+        fasterUntilClear = true;
+        fallDelay = fasterDelay(fallDelay);
+    }
+    doubleNextClearScore = true;
 }
+void Game::slowCurrentUntilLanding()
+{
+    if (!slowCurrentPiece)
+    {
+        speedBeforeSkill4 = fallDelay;
+        slowCurrentPiece = true;
+        fallDelay = slowerDelay(fallDelay);
+    }
+}
+void Game::replaceNextPiece()
+{
+    ShapeType oldShape = previewPieces[0].getShape();
+    ShapeType newShape = oldShape;
+    while (newShape == oldShape)
+        newShape = static_cast<ShapeType>(std::rand() % PIECE_COUNT);
+    previewPieces[0] = Piece(newShape);
+}
+void Game::makeCurrentPieceSingle()
+{
+    if (!hasCurrentPiece || gameOver) return;
+    currentPiece.setShape(ShapeType::Single);
+    currentPiece.setRotation(0);
+    currentPiece.setCol(std::clamp(currentPiece.getCol(), 0, BOARD_WIDTH - 1));
+    if (!board.canMove(currentPiece, 0, 0))
+    {
+        for (int c = 0; c < BOARD_WIDTH; c++)
+        {
+            currentPiece.setCol(c);
+            if (board.canMove(currentPiece, 0, 0)) break;
+        }
+    }
+}
+void Game::enableRevive() { reviveAvailable = true; }
+
+bool Game::chooseExtraRowLeft()
+{
+    if (!selectingExtraRow) return false;
+    board.deleteRow(extraRowAbove);
+    selectingExtraRow = false;
+    extraRowAbove = extraRowBelow = -1;
+    return true;
+}
+bool Game::chooseExtraRowRight()
+{
+    if (!selectingExtraRow) return false;
+    board.deleteRow(extraRowBelow);
+    selectingExtraRow = false;
+    extraRowAbove = extraRowBelow = -1;
+    return true;
+}
+bool Game::isChoosingExtraRow() const { return selectingExtraRow; }
+int Game::getExtraRowAbove() const { return extraRowAbove; }
+int Game::getExtraRowBelow() const { return extraRowBelow; }
+
+Board& Game::getBoard() { return board; }
+Piece& Game::getCurrentPiece() { return currentPiece; }
+Piece& Game::getNextPiece() { return previewPieces[0]; }
+const Piece& Game::getPreviewPiece(int index) const
+{
+    if (index < 0) index = 0;
+    if (index > 2) index = 2;
+    return previewPieces[index];
+}
+int Game::getPreviewCount() const { return showThreeNextPieces ? 3 : 1; }
+void Game::setNextPiece(const Piece& piece) { previewPieces[0] = piece; }
+
+bool Game::isGameOver() const { return gameOver; }
+int Game::getScore() const { return score; }
+int Game::getTotalLines() const { return totalLines; }
+int Game::getLastActivatedSkill() const { return lastActivatedSkill; }
+bool Game::hasRevive() const { return reviveAvailable; }
+bool Game::hasDoubleScorePending() const { return doubleNextClearScore; }
+bool Game::hasSlowPieceActive() const { return slowCurrentPiece; }
+bool Game::isNextPieceHidden() const { return false; }
+bool Game::isBoardHidden() const { return false; }
+void Game::setFallDelay(unsigned long delay) { fallDelay = delay; }
+unsigned long Game::getFallDelay() const { return fallDelay; }
