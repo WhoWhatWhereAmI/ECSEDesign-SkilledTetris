@@ -283,6 +283,125 @@ static void PollController(
     }
 }
 
+
+struct BgmState
+{
+    Music music{};
+    bool audioReady = false;
+    bool musicLoaded = false;
+    bool playing = false;
+    bool reducedForPause = false;
+};
+
+static constexpr float BGM_NORMAL_VOLUME = 0.35f;
+static constexpr float BGM_PAUSE_VOLUME = 0.10f;
+
+static const char* FindBgmPath()
+{
+    // The program is normally launched from SkilledTetrisWindows.
+    // Put the music in either of these locations.
+    static const char* candidates[] = {
+        "sounds/bgm.mp3",
+        "sounds/bgm.ogg",
+        "assets/bgm.mp3",
+        "assets/bgm.ogg",
+        "bgm.mp3",
+        "bgm.ogg"
+    };
+
+    for (const char* path : candidates)
+    {
+        if (FileExists(path)) return path;
+    }
+    return nullptr;
+}
+
+static void InitBgm(BgmState& bgm)
+{
+    InitAudioDevice();
+    bgm.audioReady = IsAudioDeviceReady();
+    if (!bgm.audioReady)
+    {
+        std::cout << "Audio device could not be initialized. BGM disabled.\n";
+        return;
+    }
+
+    const char* path = FindBgmPath();
+    if (path == nullptr)
+    {
+        std::cout << "BGM file not found. Put bgm.mp3 or bgm.ogg in the sounds folder.\n";
+        return;
+    }
+
+    bgm.music = LoadMusicStream(path);
+    // Compatibility with older raylib versions that do not provide IsMusicReady().
+    bgm.musicLoaded = (bgm.music.stream.buffer != nullptr);
+    if (!bgm.musicLoaded)
+    {
+        std::cout << "Failed to load BGM: " << path << "\n";
+        return;
+    }
+
+    bgm.music.looping = true;
+    SetMusicVolume(bgm.music, BGM_NORMAL_VOLUME);
+    std::cout << "BGM loaded: " << path << "\n";
+}
+
+static void UpdateBgm(BgmState& bgm, UIPage currentPage)
+{
+    if (!bgm.musicLoaded) return;
+
+    // Streaming music must be updated every frame.
+    UpdateMusicStream(bgm.music);
+
+    if (currentPage == UI_PAGE_PLAYING)
+    {
+        if (!bgm.playing)
+        {
+            SetMusicVolume(bgm.music, BGM_NORMAL_VOLUME);
+            PlayMusicStream(bgm.music);
+            bgm.playing = true;
+        }
+        else if (bgm.reducedForPause)
+        {
+            SetMusicVolume(bgm.music, BGM_NORMAL_VOLUME);
+        }
+
+        bgm.reducedForPause = false;
+    }
+    else if (currentPage == UI_PAGE_PAUSED)
+    {
+        // Keep the BGM playing, but lower its volume while the pause menu is open.
+        if (bgm.playing && !bgm.reducedForPause)
+        {
+            SetMusicVolume(bgm.music, BGM_PAUSE_VOLUME);
+            bgm.reducedForPause = true;
+        }
+    }
+    else
+    {
+        // Main menu, setup and game-over pages do not play the match BGM.
+        if (bgm.playing)
+        {
+            StopMusicStream(bgm.music);
+            bgm.playing = false;
+        }
+
+        bgm.reducedForPause = false;
+    }
+}
+
+static void CloseBgm(BgmState& bgm)
+{
+    if (bgm.musicLoaded)
+    {
+        StopMusicStream(bgm.music);
+        UnloadMusicStream(bgm.music);
+    }
+    if (bgm.audioReady)
+        CloseAudioDevice();
+}
+
 int main(int argc, char* argv[])
 {
     std::srand(static_cast<unsigned>(std::time(nullptr)));
@@ -317,6 +436,9 @@ int main(int argc, char* argv[])
         printf("Failed to initialize UI.\n");
         return 1;
     }
+
+    BgmState bgm;
+    InitBgm(bgm);
 
     while (!UI_ShouldClose(&ui))
     {
@@ -387,11 +509,13 @@ int main(int argc, char* argv[])
             }
         }
 
+        UpdateBgm(bgm, ui.currentPage);
         UI_Draw(&ui, &player1, &player2);
     }
 
     controller1.sendLine("STOP");
     controller2.sendLine("STOP");
+    CloseBgm(bgm);
     UI_Close(&ui);
     return 0;
 }
