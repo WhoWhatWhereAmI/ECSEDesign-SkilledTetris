@@ -239,6 +239,46 @@ static const char* UI_GetSkillMessageTitle(
         return "BLIND BOARD";
     }
 
+    case UI_SKILL_MESSAGE_THREE_NEXT:
+    {
+        return "3 NEXT PIECES";
+    }
+
+    case UI_SKILL_MESSAGE_EXTRA_ROW:
+    {
+        return "EXTRA ROW DELETE";
+    }
+
+    case UI_SKILL_MESSAGE_SPEED_SCORE:
+    {
+        return "SPEED + 2X SCORE";
+    }
+
+    case UI_SKILL_MESSAGE_SLOW_PIECE:
+    {
+        return "SLOW CURRENT PIECE";
+    }
+
+    case UI_SKILL_MESSAGE_REPLACE_NEXT:
+    {
+        return "REPLACE NEXT";
+    }
+
+    case UI_SKILL_MESSAGE_ONE_BY_ONE:
+    {
+        return "1X1 BLOCK";
+    }
+
+    case UI_SKILL_MESSAGE_REVIVE:
+    {
+        return "ONE REVIVE";
+    }
+
+    case UI_SKILL_MESSAGE_MYSTERY:
+    {
+        return "MYSTERY SKILL";
+    }
+
     case UI_SKILL_MESSAGE_NONE:
     default:
     {
@@ -283,6 +323,46 @@ static const char* UI_GetSkillMessageDescription(
         return "FIXED BLOCKS WILL BE HIDDEN!";
     }
 
+    case UI_SKILL_MESSAGE_THREE_NEXT:
+    {
+        return "BOTH PLAYERS CAN SEE 3 NEXT PIECES!";
+    }
+
+    case UI_SKILL_MESSAGE_EXTRA_ROW:
+    {
+        return "AFTER THE NEXT CLEAR, CHOOSE ONE EXTRA ROW!";
+    }
+
+    case UI_SKILL_MESSAGE_SPEED_SCORE:
+    {
+        return "ONE LEVEL FASTER; NEXT CLEAR SCORE X2!";
+    }
+
+    case UI_SKILL_MESSAGE_SLOW_PIECE:
+    {
+        return "CURRENT PIECES FALL SLOWLY UNTIL LANDING!";
+    }
+
+    case UI_SKILL_MESSAGE_REPLACE_NEXT:
+    {
+        return "NEXT PIECES HAVE BEEN REPLACED!";
+    }
+
+    case UI_SKILL_MESSAGE_ONE_BY_ONE:
+    {
+        return "CURRENT PIECES BECOME 1X1 BLOCKS!";
+    }
+
+    case UI_SKILL_MESSAGE_REVIVE:
+    {
+        return "THE TEAM HAS ONE REVIVE!";
+    }
+
+    case UI_SKILL_MESSAGE_MYSTERY:
+    {
+        return "A RANDOM SHARED SKILL WAS ACTIVATED!";
+    }
+
     case UI_SKILL_MESSAGE_NONE:
     default:
     {
@@ -322,6 +402,46 @@ static Color UI_GetSkillMessageColour(
     }
 
     case UI_SKILL_MESSAGE_BLIND_BOARD:
+    {
+        return Color{ 255, 105, 147, 255 };
+    }
+
+    case UI_SKILL_MESSAGE_THREE_NEXT:
+    {
+        return Color{ 104, 231, 255, 255 };
+    }
+
+    case UI_SKILL_MESSAGE_EXTRA_ROW:
+    {
+        return Color{ 255, 187, 94, 255 };
+    }
+
+    case UI_SKILL_MESSAGE_SPEED_SCORE:
+    {
+        return Color{ 255, 221, 92, 255 };
+    }
+
+    case UI_SKILL_MESSAGE_SLOW_PIECE:
+    {
+        return Color{ 154, 177, 255, 255 };
+    }
+
+    case UI_SKILL_MESSAGE_REPLACE_NEXT:
+    {
+        return Color{ 210, 133, 255, 255 };
+    }
+
+    case UI_SKILL_MESSAGE_ONE_BY_ONE:
+    {
+        return Color{ 248, 248, 248, 255 };
+    }
+
+    case UI_SKILL_MESSAGE_REVIVE:
+    {
+        return Color{ 121, 255, 156, 255 };
+    }
+
+    case UI_SKILL_MESSAGE_MYSTERY:
     {
         return Color{ 255, 105, 147, 255 };
     }
@@ -1917,30 +2037,96 @@ static void UI_DrawNextPiece(
         return;
     }
 
-    const int previewCount = game->getPreviewCount();
-    const int cellSize = previewCount == 1 ? 24 : 12;
-    const int slotHeight = previewCount == 1 ? 58 : 30;
-    const int firstSlotY = previewCount == 1 ? panelY + 76 : panelY + 58;
-
-    for (int previewIndex = 0; previewIndex < previewCount; previewIndex++)
+    int previewCount = game->getPreviewCount();
+    if (previewCount < 1)
     {
-        const Piece& piece = game->getPreviewPiece(previewIndex);
-        const int (*shape)[PIECE_SIZE] = Shape::getRotation(piece.getShape(), 0);
+        previewCount = 1;
+    }
+    if (previewCount > 3)
+    {
+        previewCount = 3;
+    }
+
+    /*
+        Normal state: draw one large preview exactly as before.
+    */
+    if (previewCount == 1)
+    {
+        const Piece& piece = game->getPreviewPiece(0);
+        const int (*shape)[PIECE_SIZE] =
+            Shape::getRotation(piece.getShape(), 0);
+
+        int rows = 0;
+        int columns = 0;
+        Shape::getDimensions(piece.getShape(), 0, rows, columns);
+
+        const int cellSize = 24;
+        const int pieceWidth = columns * cellSize;
+        const int pieceHeight = rows * cellSize;
+        const int startX = panelX + (150 - pieceWidth) / 2;
+        const int startY = panelY + 76 + (58 - pieceHeight) / 2;
+        const int textureIndex =
+            UI_GetBlockTextureForShape(piece.getShape());
+
+        for (int row = 0; row < PIECE_SIZE; row++)
+        {
+            for (int column = 0; column < PIECE_SIZE; column++)
+            {
+                if (shape[row][column] == 0)
+                {
+                    continue;
+                }
+
+                UI_DrawBlockTexture(
+                    ui,
+                    textureIndex,
+                    startX + column * cellSize,
+                    startY + row * cellSize,
+                    cellSize
+                );
+            }
+        }
+        return;
+    }
+
+    /*
+        Skill 1 state: show all three queued pieces in the same NEXT panel.
+        Each piece receives one 46-pixel-wide slot and uses smaller cells.
+    */
+    const int slotWidth = 46;
+    const int firstSlotX = panelX + 6;
+    const int previewAreaTop = panelY + 82;
+    const int previewAreaHeight = 50;
+    const int cellSize = 10;
+
+    for (int index = 0; index < previewCount; index++)
+    {
+        const Piece& piece = game->getPreviewPiece(index);
+        const int (*shape)[PIECE_SIZE] =
+            Shape::getRotation(piece.getShape(), 0);
+
         int rows = 0;
         int columns = 0;
         Shape::getDimensions(piece.getShape(), 0, rows, columns);
 
         const int pieceWidth = columns * cellSize;
         const int pieceHeight = rows * cellSize;
-        const int startX = panelX + (150 - pieceWidth) / 2;
-        const int startY = firstSlotY + previewIndex * slotHeight + (slotHeight - pieceHeight) / 2;
-        const int textureIndex = UI_GetBlockTextureForShape(piece.getShape());
+        const int slotX = firstSlotX + index * slotWidth;
+        const int startX = slotX + (slotWidth - pieceWidth) / 2;
+        const int startY =
+            previewAreaTop + (previewAreaHeight - pieceHeight) / 2;
+        const int textureIndex =
+            UI_GetBlockTextureForShape(piece.getShape());
 
         for (int row = 0; row < PIECE_SIZE; row++)
         {
             for (int column = 0; column < PIECE_SIZE; column++)
             {
-                if (shape[row][column] == 0) continue;
+                if (shape[row][column] == 0)
+                {
+                    continue;
+                }
+
                 UI_DrawBlockTexture(
                     ui,
                     textureIndex,
@@ -2304,18 +2490,13 @@ static void UI_DrawPlayingPage(
         RAYWHITE
     );
 
-    if (player1->isChoosingExtraRow())
-    {
-        UI_DrawCentredText("PLAYER 1: LEFT=ABOVE  RIGHT=BELOW", ui->screenWidth / 2, 383, 17, Color{ 255, 238, 162, 255 });
-    }
-    else if (player2->isChoosingExtraRow())
-    {
-        UI_DrawCentredText("PLAYER 2: LEFT=ABOVE  RIGHT=BELOW", ui->screenWidth / 2, 383, 17, Color{ 255, 238, 162, 255 });
-    }
-    else
-    {
-        UI_DrawCentredText("F1-F8: TEST PLAYER 1 SKILLS", ui->screenWidth / 2, 383, 17, Color{ 241, 211, 236, 255 });
-    }
+    UI_DrawCentredText(
+        "CARD SKILL POP-UPS WILL APPEAR HERE",
+        ui->screenWidth / 2,
+        383,
+        17,
+        Color{ 241, 211, 236, 255 }
+    );
 
     /*
         Active-skill status panel.
@@ -2529,124 +2710,127 @@ static void UI_DrawGameOverPage(
     const PCUI* ui
 )
 {
-    const char* winnerMessage;
-
-    const int winnerSpriteSize = 150;
+    const int spriteSize = 120;
+    const int spriteGap = 42;
+    const int totalSpriteWidth = spriteSize * 2 + spriteGap;
+    const int spriteStartX = (ui->screenWidth - totalSpriteWidth) / 2;
+    const int spriteY = 150;
 
     const int buttonWidth = 380;
     const int buttonHeight = 64;
     const int buttonGap = 20;
-
-    int winnerSpriteX;
-    int winnerSpriteY;
-
-    int buttonX;
-    int buttonStartY;
+    const int buttonX = (ui->screenWidth - buttonWidth) / 2;
+    const int buttonStartY = 470;
 
     int optionIndex;
+    int teamScore;
+    const char* teamScoreText;
 
     if (ui == NULL)
     {
         return;
     }
 
-    if (ui->winnerIndex < 0 ||
-        ui->winnerIndex >= UI_PLAYER_COUNT)
-    {
-        return;
-    }
+    teamScore =
+        ui->playerScores[0] +
+        ui->playerScores[1];
+
+    teamScoreText = TextFormat(
+        "TEAM SCORE: %d",
+        teamScore
+    );
 
     UI_DrawBackground(ui);
 
     UI_DrawCentredText(
         "GAME OVER",
         ui->screenWidth / 2,
-        45,
+        42,
         54,
         RAYWHITE
     );
 
     UI_DrawCentredText(
-        "LOCAL 1V1 COMPLETE",
+        "CO-OP RUN COMPLETE",
         ui->screenWidth / 2,
-        110,
-        20,
+        108,
+        22,
         Color{ 255, 218, 239, 255 }
     );
 
-    winnerSpriteX =
-        (ui->screenWidth -
-            winnerSpriteSize) /
-        2;
+    for (int playerIndex = 0;
+         playerIndex < UI_PLAYER_COUNT;
+         playerIndex++)
+    {
+        const int spriteX =
+            spriteStartX +
+            playerIndex * (spriteSize + spriteGap);
 
-    winnerSpriteY = 155;
-
-    DrawRectangle(
-        winnerSpriteX + 8,
-        winnerSpriteY + 8,
-        winnerSpriteSize,
-        winnerSpriteSize,
-        Color{ 40, 20, 55, 120 }
-    );
-
-    DrawRectangle(
-        winnerSpriteX - 8,
-        winnerSpriteY - 8,
-        winnerSpriteSize + 16,
-        winnerSpriteSize + 16,
-        Color{ 255, 255, 255, 70 }
-    );
-
-    DrawRectangleLinesEx(
-        Rectangle{
-            (float)(winnerSpriteX - 8),
-            (float)(winnerSpriteY - 8),
-            (float)(winnerSpriteSize + 16),
-            (float)(winnerSpriteSize + 16)
-        },
-        4.0f,
-        RAYWHITE
-    );
-
-    UI_DrawPlayerSprite(
-        ui,
-        ui->selectedPlayerSprite
-        [ui->winnerIndex],
-        winnerSpriteX,
-        winnerSpriteY,
-        winnerSpriteSize
-    );
-
-    winnerMessage =
-        TextFormat(
-            "%s WINS!",
-            ui->playerNames[ui->winnerIndex]
+        DrawRectangle(
+            spriteX + 7,
+            spriteY + 7,
+            spriteSize,
+            spriteSize,
+            Color{ 40, 20, 55, 120 }
         );
 
+        DrawRectangleLinesEx(
+            Rectangle{
+                (float)(spriteX - 7),
+                (float)(spriteY - 7),
+                (float)(spriteSize + 14),
+                (float)(spriteSize + 14)
+            },
+            4.0f,
+            RAYWHITE
+        );
+
+        UI_DrawPlayerSprite(
+            ui,
+            ui->selectedPlayerSprite[playerIndex],
+            spriteX,
+            spriteY,
+            spriteSize
+        );
+
+        UI_DrawCentredText(
+            ui->playerNames[playerIndex],
+            spriteX + spriteSize / 2,
+            spriteY + spriteSize + 18,
+            20,
+            Color{ 255, 236, 145, 255 }
+        );
+    }
+
     UI_DrawCentredText(
-        winnerMessage,
+        teamScoreText,
         ui->screenWidth / 2,
-        335,
+        330,
         42,
         Color{ 255, 236, 145, 255 }
     );
 
     UI_DrawCentredText(
-        ui->winnerIndex == 0 ?
-        "PLAYER 1 VICTORY" :
-        "PLAYER 2 VICTORY",
+        TextFormat(
+            "%s: %d     %s: %d",
+            ui->playerNames[0],
+            ui->playerScores[0],
+            ui->playerNames[1],
+            ui->playerScores[1]
+        ),
         ui->screenWidth / 2,
-        390,
+        388,
         20,
         Color{ 255, 224, 240, 255 }
     );
 
-    buttonX =
-        (ui->screenWidth -
-            buttonWidth) /
-        2;
-
-    buttonStartY = 445;
+    UI_DrawCentredText(
+        "YOU PLAYED AS ONE TEAM",
+        ui->screenWidth / 2,
+        425,
+        18,
+        Color{ 226, 199, 230, 255 }
+    );
 
     for (optionIndex = 0;
         optionIndex < GAME_OVER_OPTION_COUNT;
@@ -2668,7 +2852,7 @@ static void UI_DrawGameOverPage(
     UI_DrawCentredText(
         "MOVE: W / S OR UP / DOWN",
         ui->screenWidth / 2,
-        635,
+        650,
         18,
         Color{ 238, 208, 233, 255 }
     );
@@ -2676,7 +2860,7 @@ static void UI_DrawGameOverPage(
     UI_DrawCentredText(
         "SELECT: ENTER OR SPACE",
         ui->screenWidth / 2,
-        666,
+        680,
         18,
         Color{ 238, 208, 233, 255 }
     );

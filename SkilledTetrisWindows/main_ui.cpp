@@ -9,6 +9,63 @@
 #include <string>
 #include <vector>
 
+
+struct ControllerFeedbackState
+{
+    bool initialized = false;
+    int lastRow = 0;
+    int lastLines = 0;
+    int lastLevel = 1;
+};
+
+static void SendClearFeedback(SerialController& controller, int cleared)
+{
+    if (cleared <= 0) return;
+    if (cleared > 4) cleared = 4;
+
+    controller.sendLine("SOUND:CLEAR" + std::to_string(cleared));
+    controller.sendLine("VIBRATE:NORMAL");
+}
+
+static void SyncControllerGameFeedback(
+    Game& game,
+    SerialController& controller,
+    ControllerFeedbackState& state)
+{
+    if (!controller.isConnected()) return;
+
+    const int row = game.getCurrentPiece().getRow();
+    const int lines = game.getTotalLines();
+    const int level = 1 + lines / 10;
+
+    if (!state.initialized)
+    {
+        state.initialized = true;
+        state.lastRow = row;
+        state.lastLines = lines;
+        state.lastLevel = level;
+        return;
+    }
+
+    // A newly spawned piece returns near the top after the previous piece lands.
+    if (row < state.lastRow)
+    {
+        controller.sendLine("SOUND:DROP");
+        controller.sendLine("VIBRATE:NORMAL");
+    }
+
+    const int cleared = lines - state.lastLines;
+    if (cleared > 0)
+        SendClearFeedback(controller, cleared);
+
+    if (level > state.lastLevel)
+        controller.sendLine("SOUND:LEVELUP");
+
+    state.lastRow = row;
+    state.lastLines = lines;
+    state.lastLevel = level;
+}
+
 static void UpdatePlayerOneKeyboard(Game& game)
 {
     if (IsKeyPressed(KEY_A)) game.moveLeft();
@@ -51,6 +108,23 @@ static void UpdateSkillTestKeys(Game& player1, Game& player2)
     if (IsKeyPressed(KEY_F6)) target.activateSkill(6);
     if (IsKeyPressed(KEY_F7)) target.activateSkill(7);
     if (IsKeyPressed(KEY_F8)) target.activateSkill(8);
+}
+
+
+static UISkillMessageType SkillMessageForId(int skillId)
+{
+    switch (skillId)
+    {
+    case 1: return UI_SKILL_MESSAGE_THREE_NEXT;
+    case 2: return UI_SKILL_MESSAGE_EXTRA_ROW;
+    case 3: return UI_SKILL_MESSAGE_SPEED_SCORE;
+    case 4: return UI_SKILL_MESSAGE_SLOW_PIECE;
+    case 5: return UI_SKILL_MESSAGE_REPLACE_NEXT;
+    case 6: return UI_SKILL_MESSAGE_ONE_BY_ONE;
+    case 7: return UI_SKILL_MESSAGE_REVIVE;
+    case 8: return UI_SKILL_MESSAGE_MYSTERY;
+    default: return UI_SKILL_MESSAGE_NONE;
+    }
 }
 
 static bool ParseNumberAfterPrefix(
@@ -108,6 +182,12 @@ static void HandleControllerMessage(
             player1.activateSkill(sharedSkill);
             player2.activateSkill(sharedSkill);
 
+            // Show the same activation banner used by the PC UI.
+            // Mystery skill 8 displays the actual shared result chosen above.
+            UI_ShowSkillMessage(&ui, SkillMessageForId(sharedSkill));
+
+            controller1.sendLine("SOUND:SKILL");
+            controller2.sendLine("SOUND:SKILL");
             controller1.sendLine("VIBRATE:NORMAL");
             controller2.sendLine("VIBRATE:NORMAL");
 
@@ -143,11 +223,35 @@ static void HandleControllerMessage(
 
     if (ui.currentPage != UI_PAGE_PLAYING) return;
 
-    if (button == "LEFT") controlledGame.moveLeft();
-    else if (button == "RIGHT") controlledGame.moveRight();
-    else if (button == "DOWN") controlledGame.playerMoveDown();
-    else if (button == "ROTATE") controlledGame.rotate();
-    else if (button == "X" || button == "DROP") controlledGame.hardDrop();
+    if (button == "LEFT")
+    {
+        const int before = controlledGame.getCurrentPiece().getCol();
+        controlledGame.moveLeft();
+        if (controlledGame.getCurrentPiece().getCol() != before)
+            controller.sendLine("SOUND:MOVE");
+    }
+    else if (button == "RIGHT")
+    {
+        const int before = controlledGame.getCurrentPiece().getCol();
+        controlledGame.moveRight();
+        if (controlledGame.getCurrentPiece().getCol() != before)
+            controller.sendLine("SOUND:MOVE");
+    }
+    else if (button == "DOWN")
+    {
+        controlledGame.playerMoveDown();
+    }
+    else if (button == "ROTATE")
+    {
+        const int before = controlledGame.getCurrentPiece().getRotation();
+        controlledGame.rotate();
+        if (controlledGame.getCurrentPiece().getRotation() != before)
+            controller.sendLine("SOUND:ROTATE");
+    }
+    else if (button == "X" || button == "DROP")
+    {
+        controlledGame.hardDrop();
+    }
 }
 
 static void PollController(
@@ -205,6 +309,8 @@ int main(int argc, char* argv[])
     UIPage previousPage = UI_PAGE_MAIN_MENU;
     bool playerTwoEnterDropArmed = true;
     bool gameOverFeedbackSent = false;
+    ControllerFeedbackState player1Feedback;
+    ControllerFeedbackState player2Feedback;
 
     if (!UI_Init(&ui))
     {
@@ -236,6 +342,8 @@ int main(int argc, char* argv[])
             ui.rematchRequested = false;
             playerTwoEnterDropArmed = false;
             gameOverFeedbackSent = false;
+            player1Feedback = ControllerFeedbackState{};
+            player2Feedback = ControllerFeedbackState{};
             UI_ResetScores(&ui);
 
             player1.update();
@@ -254,26 +362,26 @@ int main(int argc, char* argv[])
             UpdatePlayerTwoKeyboard(player2, playerTwoEnterDropArmed);
             UpdateSkillTestKeys(player1, player2);
 
+            SyncControllerGameFeedback(player1, controller1, player1Feedback);
+            SyncControllerGameFeedback(player2, controller2, player2Feedback);
+
             UI_SetPlayerScore(&ui, 0, player1.getScore());
             UI_SetPlayerScore(&ui, 1, player2.getScore());
 
             if (player1.isGameOver() || player2.isGameOver())
             {
-                const int winnerIndex = player1.isGameOver() ? 1 : 0;
-                UI_ShowGameOver(&ui, winnerIndex);
+                // Cooperative mode: if either board reaches game over, the
+                // shared run ends for both players. There is no individual
+                // winner; the game-over page displays the combined team score.
+                UI_SetPlayerScore(&ui, 0, player1.getScore());
+                UI_SetPlayerScore(&ui, 1, player2.getScore());
+                UI_ShowGameOver(&ui, 0);
 
                 if (!gameOverFeedbackSent)
                 {
-                    if (winnerIndex == 0)
-                    {
-                        controller1.sendLine("RESULT:WIN");
-                        controller2.sendLine("RESULT:LOSE");
-                    }
-                    else
-                    {
-                        controller1.sendLine("RESULT:LOSE");
-                        controller2.sendLine("RESULT:WIN");
-                    }
+                    // Both Gameboys receive the same end-of-run result.
+                    controller1.sendLine("RESULT:LOSE");
+                    controller2.sendLine("RESULT:LOSE");
                     gameOverFeedbackSent = true;
                 }
             }
